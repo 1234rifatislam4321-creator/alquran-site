@@ -284,13 +284,24 @@ nav{gap:15px}
 
 <div id="aiChatPage">
  <div class="ai-header">
+  <button class="ai-close" id="aiClose" aria-label="ফিরে যান">←</button>
   <div class="ai-avatar">🤖</div>
   <div class="ai-headtext">
    <strong>আল-কুরআন AI সহকারী</strong>
    <small>ইসলাম ও ওয়েবসাইট সম্পর্কিত সহায়তা</small>
   </div>
-  <button class="ai-close" id="aiClose">×</button>
+  <button class="ai-close" id="aiSettings" aria-label="সেটিংস">⚙️</button>
  </div>
+ <div id="aiSettingsPanel" style="display:none;padding:18px;background:#102a20;border-bottom:1px solid #c6a653">
+  <h3 style="color:#f2d27b;margin-top:0">AI সেটিংস</h3>
+  <label>আপনার নাম</label>
+  <input id="aiUserName" placeholder="আপনার নাম লিখুন" style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 14px;border-radius:10px;background:#061a14;color:white;border:1px solid #638c75">
+  <label>Gemini API Key</label>
+  <input id="aiApiKey" type="password" placeholder="API Key লিখুন" style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 14px;border-radius:10px;background:#061a14;color:white;border:1px solid #638c75">
+  <button id="aiSaveSettings" style="padding:11px 20px;border:0;border-radius:20px;background:#d4ae53;color:#10251b">সেভ করুন</button>
+  <p style="font-size:12px;color:#b8c9bd">API Key আপাতত এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে। এটি নিরাপদ সার্ভার সংরক্ষণ নয়।</p>
+ </div>
+
  <div id="aiMessages">
   <div class="ai-welcome">
    <div style="font-size:55px">🤖</div>
@@ -317,6 +328,22 @@ nav{gap:15px}
  const page=document.getElementById("aiChatPage");
  const messages=document.getElementById("aiMessages");
  const input=document.getElementById("aiMessage");
+ const settings=document.getElementById("aiSettingsPanel");
+ const nameInput=document.getElementById("aiUserName");
+ const keyInput=document.getElementById("aiApiKey");
+
+ nameInput.value=localStorage.getItem("alquran_ai_name")||"";
+ keyInput.value=localStorage.getItem("alquran_ai_key")||"";
+
+ document.getElementById("aiSettings").onclick=()=>{
+  settings.style.display=settings.style.display==="none"?"block":"none";
+ };
+ document.getElementById("aiSaveSettings").onclick=()=>{
+  localStorage.setItem("alquran_ai_name",nameInput.value.trim());
+  localStorage.setItem("alquran_ai_key",keyInput.value.trim());
+  alert("সেটিংস সংরক্ষণ হয়েছে।");
+  settings.style.display="none";
+ };
 
  document.getElementById("aiAssistantButton").onclick=()=>{
   page.classList.add("active");
@@ -341,10 +368,25 @@ nav{gap:15px}
   reply.className="ai-message ai-bot";
   reply.textContent="আপনার প্রশ্নটি গ্রহণ করা হয়েছে। AI সংযোগ পরের ধাপে চালু করা হবে।";
   messages.appendChild(reply);
+  speakAI(reply.textContent);
 
   input.value="";
   messages.scrollTop=messages.scrollHeight;
  }
+ function speakAI(text){
+  if(!("speechSynthesis" in window))return;
+  speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang="bn-BD";
+  utterance.rate=0.92;
+  const voices=speechSynthesis.getVoices();
+  const bangla=voices.filter(v=>v.lang.toLowerCase().startsWith("bn"));
+  const female=bangla.find(v=>/female|woman|মহিলা/i.test(v.name));
+  if(female)utterance.voice=female;
+  else if(bangla.length)utterance.voice=bangla[0];
+  speechSynthesis.speak(utterance);
+ }
+
  document.getElementById("aiSend").onclick=sendMessage;
  input.addEventListener("keydown",e=>{
   if(e.key==="Enter")sendMessage();
