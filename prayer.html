@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#034326">
+<title>নামাজের সময়সূচি</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:linear-gradient(140deg,#012b1b,#08613a);color:white;font-family:system-ui,sans-serif}
+main{max-width:700px;margin:auto}
+.banner{padding:18px 13px;border:2px solid #e6c45b;border-radius:25px;background:linear-gradient(145deg,#12663d,#01351f)}
+h2{text-align:center;color:#ffe49a}
+.top{display:flex;align-items:center;justify-content:space-between}
+.settings{background:#ffe49a;color:#064426;border:0;border-radius:10px;padding:9px 13px;font-weight:bold}
+.location{text-align:center;color:#fff0bd;margin:12px}
+.next{margin:18px auto;padding:18px 10px;text-align:center;background:#fff4d3;color:#064426;border:3px solid #d9b84e;border-radius:22px}
+#nextName{font-size:34px;font-weight:900;margin:8px}
+#timer{background:#034326;color:white;border:3px solid #d9b84e;border-radius:16px;padding:10px;font-size:clamp(36px,10vw,58px);font-weight:900;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.item{text-align:center;padding:13px 3px;border:1px solid #e5c45c;border-radius:15px;background:#075332}
+.item.active{background:#ffe5a0;color:#063a22}
+.name{font-weight:bold}.time{font-size:17px;font-weight:900;margin-top:6px}
+.sun{display:flex;justify-content:space-around;gap:10px;flex-wrap:wrap;margin-top:15px;padding:15px;border:1px solid #d9b84e;border-radius:15px}
+#status{text-align:center;color:#ffe49a;font-size:13px;margin-top:15px}
+#settingsPanel{display:none;margin:14px 0;padding:15px;background:#fff4d3;color:#064426;border-radius:16px}
+#settingsPanel select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #b99b43;border-radius:9px;background:white;font-size:16px}
+#settingsPanel button{padding:11px;border:0;border-radius:9px;background:#075332;color:white;font-weight:bold;margin:4px}
+a{display:block;text-align:center;color:#ffe49a;margin:18px}
+@media(max-width:420px){.grid{gap:7px}.item{padding:10px 2px}.time{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<section class="banner">
+<div class="top">
+<span>☪ নামাজের সময়সূচি</span>
+<button class="settings" onclick="toggleSettings()">⚙️ সেটিংস</button>
+</div>
+<div id="settingsPanel">
+<h3>📍 আপনার অবস্থান নির্বাচন করুন</h3>
+<label>বিভাগ</label>
+<select id="division"><option value="">বিভাগ নির্বাচন করুন</option></select>
+<label>জেলা</label>
+<select id="district" disabled><option value="">আগে বিভাগ নির্বাচন করুন</option></select>
+<label>উপজেলা / থানা</label>
+<select id="upazila" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select>
+<button onclick="savePlace()">এই অবস্থান সেট করুন</button>
+<button onclick="useGPS()">📍 ফোনের লোকেশন নিন</button>
+<p id="placeStatus"></p>
+</div>
+<div class="location" id="location">📍 অবস্থান লোড হচ্ছে...</div>
+<p id="date" style="text-align:center"></p>
+<div class="next">
+<b>পরবর্তী নামাজ</b>
+<div id="nextName">লোড হচ্ছে</div>
+<div id="timer">--:--:--</div>
+<p id="left">সময় হিসাব হচ্ছে...</p>
+</div>
+<div class="grid" id="grid"></div>
+<div class="sun">
+<div>🌅 সূর্যোদয়: <b id="sunrise">--</b></div>
+<div>🌇 সূর্যাস্ত: <b id="sunset">--</b></div>
+</div>
+<div id="status">সময়সূচি আনা হচ্ছে...</div>
+</section>
+<a href="index.html">← মূল পাতায় ফিরে যান</a>
+</main>
+<script>
+const GEO="https://bdapis.com/api/v1.2";
+const PRAYERS=[["Fajr","ফজর","🌙"],["Dhuhr","যোহর","☀️"],["Asr","আসর","🌤️"],["Maghrib","মাগরিব","🌇"],["Isha","ইশা","🌃"]];
+let place={division:"Khulna",district:"Bagerhat",upazila:"Kachua",lat:22.64508,lon:89.88217};
+let today=null,tomorrow=null,loaded="";
+const $=id=>document.getElementById(id);
+const bn=n=>String(n).replace(/\d/g,x=>"০১২৩৪৫৬৭৮৯"[x]);
+function toggleSettings(){
+ const p=$("settingsPanel");
+ p.style.display=p.style.display==="block"?"none":"block";
+}
+async function json(url){
+ const r=await fetch(url);
+ if(!r.ok)throw Error("তথ্য পাওয়া যায়নি");
+ return r.json();
+}
+function dataOf(j){return j.data??j;}
+function nameOf(x){return x.division||x.district||x.name||x.name_en||"";}
+async function loadDivisions(){
+ try{
+  const j=await json(GEO+"/divisions");
+  const list=dataOf(j);
+  $("division").innerHTML='<option value="">বিভাগ নির্বাচন করুন</option>';
+  list.forEach(x=>{
+   const n=nameOf(x);
+   $("division").add(new Option(x.divisionbn||x.name_bn||n,n));
+  });
+  $("division").value="Khulna";
+  await loadDistricts();
+ }catch(e){$("placeStatus").textContent="এলাকার তালিকা লোড হয়নি। ইন্টারনেট পরীক্ষা করুন।";}
+}
+async function loadDistricts(){
+ const div=$("division").value;
+ $("district").disabled=true;
+ $("district").innerHTML='<option value="">জেলা নির্বাচন করুন</option>';
+ $("upazila").innerHTML='<option value="">আগে জেলা নির্বাচন করুন</option>';
+ $("upazila").disabled=true;
+ if(!div)return;
+ try{
+  const j=await json(GEO+"/division/"+encodeURIComponent(div.toLowerCase()));
+  const d=dataOf(j);
+  let list=Array.isArray(d)?d:(d.districts||d.data||[]);
+  if(!list.length)throw Error("জেলা তালিকা নেই");
+  list.forEach(x=>{
+   const n=typeof x==="string"?x:(x.district||x.name||"");
+   if(n)$("district").add(new Option(x.districtbn||x.name_bn||n,n));
+  });
+  $("district").disabled=false;
+  $("district").value=place.district;
+  if($("district").value)await loadUpazilas();
+ }catch(e){$("placeStatus").textContent="জেলার তালিকা আনা যায়নি।";}
+}
+async function loadUpazilas(){
+ const dist=$("district").value;
+ $("upazila").disabled=true;
+ $("upazila").innerHTML='<option value="">উপজেলা নির্বাচন করুন</option>';
+ if(!dist)return;
+ try{
+  const j=await json(GEO+"/district/"+encodeURIComponent(dist.toLowerCase()));
+  const d=dataOf(j);
+  const list=d.upazillas||d.upazilas||[];
+  list.forEach(n=>$("upazila").add(new Option(n,n)));
+  $("upazila").disabled=false;
+  $("upazila").value=place.upazila;
+ }catch(e){$("placeStatus").textContent="উপজেলার তালিকা আনা যায়নি।";}
+}
+$("division").addEventListener("change",loadDistricts);
+$("district").addEventListener("change",loadUpazilas);
+
+async function geocode(){
+ const q=`${place.upazila}, ${place.district}, ${place.division}, Bangladesh`;
+ try{
+  const j=await json("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(q));
+  if(j.length){place.lat=Number(j[0].lat);place.lon=Number(j[0].lon);}
+ }catch(e){}
+}
+async function savePlace(){
+ const division=$("division").value,district=$("district").value,upazila=$("upazila").value;
+ if(!division||!district||!upazila){$("placeStatus").textContent="বিভাগ, জেলা ও উপজেলা নির্বাচন করুন।";return;}
+ place={...place,division,district,upazila};
+ $("placeStatus").textContent="অবস্থানের স্থানাঙ্ক খোঁজা হচ্ছে...";
+ await geocode();
+ localStorage.setItem("prayerPlace",JSON.stringify(place));
+ loaded="";
+ $("settingsPanel").style.display="none";
+ $("placeStatus").textContent="অবস্থান সেট হয়েছে।";
+ update();
+}
+function useGPS(){
+ if(!navigator.geolocation){$("placeStatus").textContent="এই ব্রাউজারে লোকেশন সুবিধা নেই।";return;}
+ $("placeStatus").textContent="লোকেশন অনুমতি দিন...";
+ navigator.geolocation.getCurrentPosition(async p=>{
+  place={division:"নিজের লোকেশন",district:"GPS",upazila:"বর্তমান অবস্থান",lat:p.coords.latitude,lon:p.coords.longitude};
+  localStorage.setItem("prayerPlace",JSON.stringify(place));
+  loaded="";
+  $("location").textContent="📍 আপনার বর্তমান অবস্থান";
+  $("settingsPanel").style.display="none";
+  update();
+ },()=>{$("placeStatus").textContent="লোকেশন অনুমতি পাওয়া যায়নি। ব্রাউজারের Location চালু করুন।";},{enableHighAccuracy:true,timeout:15000});
+}
+function dateKey(d){
+ const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);
+ const v={};p.forEach(x=>v[x.type]=x.value);
+ return `${v.year}-${v.month}-${v.day}`;
+}
+function apiDate(d){return dateKey(d).split("-").reverse().join("-");}
+async function fetchTimes(d){
+ const url=`https://api.aladhan.com/v1/timings/${apiDate(d)}?latitude=${place.lat}&longitude=${place.lon}&method=1&school=1`;
+ const j=await json(url);
+ if(j.code!==200)throw Error("Prayer API error");
+ return j.data.timings;
+}
+function timestamp(value,d){
+ const [h,m]=value.split(" ")[0].split(":").map(Number);
+ return new Date(dateKey(d)+"T"+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":00+06:00").getTime();
+}
+function format(value){
+ let [h,m]=value.split(" ")[0].split(":").map(Number);
+ const ap=h>=12?"PM":"AM";h=h%12||12;
+ return bn(h)+":"+bn(String(m).padStart(2,"0"))+" "+ap;
+}
+function draw(){
+ const items=[PRAYERS[0],["Sunrise","সূর্যোদয়","🌅"],...PRAYERS.slice(1)];
+ $("grid").innerHTML=items.map(p=>`<div class="item" id="p-${p[0]}"><div style="font-size:24px">${p[2]}</div><div class="name">${p[1]}</div><div class="time">${format(today[p[0]])}</div></div>`).join("");
+ $("sunrise").textContent=format(today.Sunrise);
+ $("sunset").textContent=format(today.Sunset);
+ $("location").textContent=`📍 ${place.upazila}, ${place.district}, ${place.division}`;
+}
+function tick(){
+ if(!today||!tomorrow)return;
+ const now=Date.now(),d=new Date();
+ $("date").textContent=new Intl.DateTimeFormat("bn-BD",{dateStyle:"full",timeZone:"Asia/Dhaka"}).format(d);
+ let selected=null,end=0;
+ for(const p of PRAYERS){const t=timestamp(today[p[0]],d);if(t>now){selected=p;end=t;break;}}
+ if(!selected){selected=PRAYERS[0];end=timestamp(tomorrow.Fajr,new Date(now+86400000));}
+ document.querySelectorAll(".item").forEach(x=>x.classList.remove("active"));
+ const active=$("p-"+selected[0]);if(active)active.classList.add("active");
+ $("nextName").textContent=selected[1];
+ const s=Math.max(0,Math.floor((end-now)/1000));
+ const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
+ $("timer").textContent=[h,m,sec].map(x=>String(x).padStart(2,"0")).join(":");
+ $("left").textContent=`আর ${bn(h)} ঘণ্টা ${bn(m)} মিনিট ${bn(sec)} সেকেন্ড বাকি`;
+}
+async function update(){
+ const key=dateKey(new Date())+"-"+place.lat+"-"+place.lon;
+ if(loaded===key)return;
+ try{
+  $("status").textContent="নতুন সময়সূচি আনা হচ্ছে...";
+  const [a,b]=await Promise.all([fetchTimes(new Date()),fetchTimes(new Date(Date.now()+86400000))]);
+  today=a;tomorrow=b;loaded=key;
+  localStorage.setItem("prayerData",JSON.stringify({key,a,b}));
+  draw();tick();
+  $("status").textContent="✓ সময়সূচি আপডেট হয়েছে";
+ }catch(e){
+  try{
+   const c=JSON.parse(localStorage.getItem("prayerData"));
+   if(c){today=c.a;tomorrow=c.b;draw();tick();}
+  }catch(_){}
+  $("status").textContent="ইন্টারনেট সংযোগ পরীক্ষা করুন। সংরক্ষিত সময় দেখানো হতে পারে।";
+ }
+}
+try{const p=JSON.parse(localStorage.getItem("prayerPlace"));if(p)place=p;}catch(e){}
+loadDivisions();
+update();
+setInterval(tick,1000);
+setInterval(()=>{loaded="";update();},6*60*60*1000);
+</script>
+</body>
+</html>
