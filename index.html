@@ -233,7 +233,8 @@ nav{gap:15px}
  position:fixed;inset:0;z-index:99990;
  background:#061a14;color:#fff;
  display:none;flex-direction:column;
- font-family:inherit;
+ font-family:inherit;box-sizing:border-box;
+ padding-bottom:env(safe-area-inset-bottom);
 }
 #aiChatPage.active{display:flex}
 .ai-header{
@@ -259,8 +260,10 @@ nav{gap:15px}
 .ai-welcome h2{color:#f2d27b}
 .ai-welcome p{color:#c5d9cf;line-height:1.8}
 .ai-input-area{
- padding:12px;background:#0b3025;
+ flex-shrink:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+ background:linear-gradient(145deg,#0b3025,#061a14);
  border-top:1px solid #c6a653;
+ box-shadow:0 -8px 25px #0005;
 }
 .ai-input-row{display:flex;gap:8px;align-items:center}
 #aiMessage{
@@ -272,7 +275,24 @@ nav{gap:15px}
  border:0;border-radius:50%;width:46px;height:46px;
  background:#d4ae53;color:#10251b;font-size:21px;
 }
-.ai-tools{display:flex;gap:18px;padding:8px 5px 0;color:#c8d8ce;font-size:13px}
+.ai-tools{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:9px;margin-top:12px;padding:9px;
+ border:1px solid #b99b5266;border-radius:20px;
+ background:linear-gradient(135deg,#ffffff12,#ffffff05);
+ box-shadow:inset 0 1px 8px #ffffff0c,0 5px 18px #0004;
+}
+.ai-tool{
+ flex:1;min-width:0;padding:11px 5px;border-radius:14px;
+ border:1px solid #c6a65355;background:#143b2d;
+ color:#f2d27b;font-size:13px;font-weight:600;
+ box-shadow:0 3px 10px #0004;cursor:pointer;
+}
+.ai-tool:active{transform:scale(.96)}
+.ai-tool:disabled{opacity:.45}
+#aiPower.off{background:#542b2b;color:#ffb6a8;border-color:#ff8b8b}
+#aiImageInput{display:none}
+#aiMicStatus{font-size:11px;color:#f2d27b;text-align:center;margin-top:5px;min-height:14px}
 #aiMessages{flex:1;overflow:auto;padding:15px}
 .ai-message{
  max-width:85%;padding:11px 14px;margin:10px 0;
@@ -316,10 +336,12 @@ nav{gap:15px}
    <button class="ai-send" id="aiSend">➤</button>
   </div>
   <div class="ai-tools">
-   <span>📷 ছবি</span>
-   <span>🎙️ ভয়েস</span>
-   <span>⚙️ সেটিংস</span>
+   <button class="ai-tool" id="aiImageBtn">▧ ছবি পাঠান</button>
+   <button class="ai-tool" id="aiMicBtn">🎙 ভয়েস</button>
+   <button class="ai-tool" id="aiPower">⏻ AI চালু</button>
   </div>
+  <input type="file" id="aiImageInput" accept="image/*">
+  <div id="aiMicStatus"></div>
  </div>
 </div>
 
@@ -331,6 +353,12 @@ nav{gap:15px}
  const settings=document.getElementById("aiSettingsPanel");
  const nameInput=document.getElementById("aiUserName");
  const keyInput=document.getElementById("aiApiKey");
+ const imageInput=document.getElementById("aiImageInput");
+ const micStatus=document.getElementById("aiMicStatus");
+ const powerButton=document.getElementById("aiPower");
+ let aiEnabled=true;
+ let pendingImage=null;
+ let recognition=null;
 
  nameInput.value=localStorage.getItem("alquran_ai_name")||"";
  keyInput.value=localStorage.getItem("alquran_ai_key")||"";
@@ -355,9 +383,86 @@ nav{gap:15px}
  let chatHistory=[];
  let busy=false;
 
+ powerButton.onclick=()=>{
+  aiEnabled=!aiEnabled;
+  powerButton.classList.toggle("off",!aiEnabled);
+  powerButton.textContent=aiEnabled?"⏻ AI চালু":"⏻ AI বন্ধ";
+  input.disabled=!aiEnabled;
+  document.getElementById("aiSend").disabled=!aiEnabled;
+  if(!aiEnabled){
+   if("speechSynthesis" in window)speechSynthesis.cancel();
+   if(recognition)recognition.stop();
+   micStatus.textContent="AI বন্ধ আছে";
+  }else{
+   micStatus.textContent="AI আবার চালু হয়েছে";
+  }
+ };
+
+ document.getElementById("aiImageBtn").onclick=()=>{
+  if(aiEnabled)imageInput.click();
+ };
+
+ imageInput.onchange=()=>{
+  const file=imageInput.files[0];
+  if(!file)return;
+  if(!file.type.startsWith("image/")){
+   alert("শুধু ছবি নির্বাচন করুন।");
+   return;
+  }
+  if(file.size>8*1024*1024){
+   alert("ছবিটি ৮ MB-এর চেয়ে ছোট করে দিন।");
+   imageInput.value="";
+   return;
+  }
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const result=reader.result;
+   pendingImage={
+    mimeType:file.type,
+    data:result.split(",")[1]
+   };
+   micStatus.textContent="📷 ছবি প্রস্তুত। এখন প্রশ্ন লিখে পাঠান।";
+  };
+  reader.readAsDataURL(file);
+ };
+
+ document.getElementById("aiMicBtn").onclick=()=>{
+  if(!aiEnabled)return;
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+   micStatus.textContent="এই ব্রাউজারে ভয়েস সুবিধা নেই।";
+   return;
+  }
+  if(recognition){
+   recognition.stop();
+   recognition=null;
+   micStatus.textContent="";
+   return;
+  }
+  recognition=new SpeechRecognition();
+  recognition.lang="bn-BD";
+  recognition.continuous=false;
+  recognition.interimResults=false;
+  micStatus.textContent="🎙 শুনছি... এখন কথা বলুন";
+  recognition.onresult=(event)=>{
+   input.value=event.results[0][0].transcript;
+   micStatus.textContent="আপনার কথা পাওয়া গেছে। পাঠানো হচ্ছে...";
+   recognition=null;
+   sendMessage();
+  };
+  recognition.onerror=()=>{
+   micStatus.textContent="ভয়েস পাওয়া যায়নি। আবার চেষ্টা করুন।";
+   recognition=null;
+  };
+  recognition.onend=()=>{
+   if(recognition)recognition=null;
+  };
+  recognition.start();
+ };
+
  async function sendMessage(){
   const value=input.value.trim();
-  if(!value || busy)return;
+  if((!value&&!pendingImage) || busy || !aiEnabled)return;
 
   const apiKey=localStorage.getItem("alquran_ai_key")||"";
   const userName=localStorage.getItem("alquran_ai_name")||"";
@@ -386,13 +491,21 @@ nav{gap:15px}
   document.getElementById("aiSend").disabled=true;
 
   try{
+   const userParts=[];
+   if(value)userParts.push({text:value});
+   if(pendingImage){
+    userParts.push({inlineData:{
+     mimeType:pendingImage.mimeType,
+     data:pendingImage.data
+    }});
+   }
    const contents=[...chatHistory,{
     role:"user",
-    parts:[{text:value}]
+    parts:userParts
    }];
 
    const response=await fetch(
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent",
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
     {
      method:"POST",
      headers:{
@@ -404,16 +517,20 @@ nav{gap:15px}
        parts:[{text:
         "তুমি আল-কুরআনুল কারীম ওয়েবসাইটের AI সহকারী। "+
         "ব্যবহারকারীর নাম "+(userName||"ব্যবহারকারী")+
-        "। সবসময় বাংলায় সহজ, ভদ্র ও পরিষ্কারভাবে উত্তর দেবে। "+
+        "। সবসময় বাংলায় স্বাভাবিক, বন্ধুসুলভ ও পরিষ্কারভাবে উত্তর দেবে। "+
+        "সাধারণ প্রশ্নে সরাসরি ২-৪ বাক্যে সহজ উত্তর দেবে। "+
+        "জটিল প্রশ্নে প্রয়োজনমতো উদাহরণ ও ধাপে ধাপে বিস্তারিত বুঝিয়ে দেবে। "+
+        "অপ্রয়োজনীয় ভূমিকা বা একই কথা বারবার বলবে না। "+
+        "সালামের জবাব সুন্দরভাবে দেবে। "+
         "ইসলামিক প্রশ্নে নির্ভরযোগ্য তথ্য দেবে, নিশ্চিত না হলে তা জানাবে। "+
         "কুরআন বা হাদিসের তথ্য বানিয়ে বলবে না। "+
+        "ছবি পাঠালে ছবিটি দেখে প্রশ্নের উত্তর দেবে। "+
         "ওয়েবসাইট ব্যবহার সম্পর্কিত প্রশ্নেও সাহায্য করবে।"
        }]
       },
       contents:contents,
       generationConfig:{
-       temperature:0.7,
-       maxOutputTokens:1200
+       maxOutputTokens:900
       }
      })
     }
@@ -432,10 +549,13 @@ nav{gap:15px}
 
    reply.textContent=answer;
    chatHistory.push(
-    {role:"user",parts:[{text:value}]},
+    {role:"user",parts:userParts},
     {role:"model",parts:[{text:answer}]}
    );
-   speakAI(answer);
+   pendingImage=null;
+   imageInput.value="";
+   micStatus.textContent="";
+   if(aiEnabled)speakAI(answer);
 
   }catch(error){
    reply.textContent="দুঃখিত, AI সংযোগে সমস্যা হয়েছে: "+error.message;
@@ -446,7 +566,7 @@ nav{gap:15px}
   }
  }
  function speakAI(text){
-  if(!("speechSynthesis" in window))return;
+  if(!aiEnabled || !("speechSynthesis" in window))return;
   speechSynthesis.cancel();
   const utterance=new SpeechSynthesisUtterance(text);
   utterance.lang="bn-BD";
