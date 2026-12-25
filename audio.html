@@ -128,7 +128,7 @@ function chooseSurah(n){
  document.getElementById('selectedSurah').textContent=selected.name+' — '+selected.englishName;
  document.getElementById('reciters').innerHTML=reciters.map(r=>
  `<button class="reciter" onclick="playSurah('${r.id}')">
- <div class="avatar">${r.photo?`<img src="${r.photo}" alt="${r.name}" onerror="this.remove()">`:}<span>${r.initial}</span></div>
+ <div class="avatar">${r.photo?`<img src="${r.photo}" alt="${r.name}" onerror="this.remove()">`:''}<span>${r.initial}</span></div>
  <strong>${r.name}</strong>
  <div class="small">${r.role}</div>
  <span class="tag">তিলাওয়াত শুনুন</span>
