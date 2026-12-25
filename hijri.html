@@ -28,6 +28,10 @@ h1{font-size:29px;color:#f0d58e;margin:7px 0}
 .section-title{color:#efd38e;font-size:20px;margin:30px 0 14px}
 .months{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
 .month{background:linear-gradient(145deg,#123326,#0b241b);border:1px solid #c6a65b35;border-radius:15px;padding:15px 8px;text-align:center}
+.month.current{background:linear-gradient(145deg,#d8b65e,#a98232);border:2px solid #ffe5a0;box-shadow:0 0 18px #d8b65e66;transform:translateY(-3px)}
+.month.current .ar,.month.current .bn,.month.current small{color:#172719;font-weight:700}
+.month.current::after{content:'চলতি মাস';display:block;background:#173326;color:#ffe5a0;border-radius:20px;padding:4px;margin-top:9px;font-size:11px;font-weight:700}
+
 .month .ar{font-family:'Amiri',serif;font-size:22px;color:#efd38e}
 .month .bn{font-size:13px;color:#d9dfd4;margin-top:3px}
 .month small{display:block;color:#82998b;font-size:10px;margin-top:4px}
@@ -96,6 +100,9 @@ async function loadHijriDate(){
   const h = data.hijri;
   const day = Number(h.day);
   const month = Number(h.month);
+  document.querySelectorAll('.month').forEach((item, index) => {
+   item.classList.toggle('current', index === month - 1);
+  });
 
   document.getElementById('hijriDate').textContent =
    `${day} ${months[month-1]}, ${h.year} হিজরি সন`;
