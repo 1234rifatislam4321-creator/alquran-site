@@ -126,7 +126,8 @@ async function loadUpazilas(){
  try{
   const j=await json(GEO+"/district/"+encodeURIComponent(dist.toLowerCase()));
   const d=dataOf(j);
-  const list=d.upazillas||d.upazilas||[];
+  const item=Array.isArray(d)?d[0]:d;
+  const list=item?.upazillas||item?.upazilas||[];
   list.forEach(n=>$("upazila").add(new Option(n,n)));
   $("upazila").disabled=false;
   $("upazila").value=place.upazila;
