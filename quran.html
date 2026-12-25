@@ -63,18 +63,60 @@ button{padding:10px 16px;border:1px solid #d9b86c;border-radius:9px;background:#
 const API='https://api.alquran.cloud/v1';
 let allSurahs=[];
 
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('AlQuranOffline',1);
+  request.onupgradeneeded=()=>{
+   const db=request.result;
+   if(!db.objectStoreNames.contains('saved'))
+    db.createObjectStore('saved',{keyPath:'key'});
+  };
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+
+async function saveData(key,value){
+ const db=await openDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('saved','readwrite');
+  tx.objectStore('saved').put({key,value});
+  tx.oncomplete=()=>resolve();
+  tx.onerror=()=>reject(tx.error);
+ });
+}
+
+async function getData(key){
+ const db=await openDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('saved','readonly');
+  const request=tx.objectStore('saved').get(key);
+  request.onsuccess=()=>resolve(request.result?.value||null);
+  request.onerror=()=>reject(request.error);
+ });
+}
+
 async function loadSurahs(){
  const message=document.getElementById('message');
+ message.textContent='সূরার তালিকা লোড হচ্ছে...';
  try{
   const response=await fetch(API+'/surah');
   if(!response.ok) throw new Error();
   const result=await response.json();
   allSurahs=result.data;
-  showSurahs(allSurahs);
+  await saveData('surah-list',allSurahs);
   message.textContent='';
  }catch(error){
-  message.textContent='সূরার তালিকা আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
+  try{
+   allSurahs=await getData('surah-list')||[];
+   if(!allSurahs.length) throw new Error();
+   message.textContent='অফলাইন মোড: আগে সেভ করা সূরার তালিকা';
+  }catch(e){
+   message.textContent='সূরার তালিকা পাওয়া যায়নি। প্রথমবার তালিকা লোড করতে ইন্টারনেট চালু করুন।';
+   return;
+  }
  }
+ showSurahs(allSurahs);
 }
 
 function showSurahs(items){
@@ -111,36 +153,48 @@ async function loadSurah(number){
  title.textContent='সূরা লোড হচ্ছে...';
  verses.textContent='আয়াত আনা হচ্ছে...';
  window.scrollTo(0,0);
+
+ let arabic,bangla;
  try{
   const response=await fetch(API+'/surah/'+number+'/editions/quran-uthmani,bn.bengali');
   if(!response.ok) throw new Error();
   const result=await response.json();
-  const arabic=result.data[0];
-  const bangla=result.data[1];
-  title.textContent=arabic.name;
-  document.getElementById('surahInfo').textContent=
-   arabic.englishName+' • '+arabic.numberOfAyahs+' আয়াত';
-  verses.replaceChildren();
-
-  arabic.ayahs.forEach((ayah,index)=>{
-   const section=document.createElement('article');
-   section.className='ayah';
-   const numberText=document.createElement('div');
-   numberText.className='number';
-   numberText.textContent='আয়াত '+ayah.numberInSurah;
-   const arabicText=document.createElement('div');
-   arabicText.className='arabic';
-   arabicText.textContent=ayah.text;
-   const translation=document.createElement('div');
-   translation.className='translation';
-   translation.textContent=bangla.ayahs[index].text;
-   section.append(numberText,arabicText,translation);
-   verses.appendChild(section);
-  });
+  arabic=result.data[0];
+  bangla=result.data[1];
+  await saveData('surah-'+number,{arabic,bangla});
  }catch(error){
-  title.textContent='লোড করা যায়নি';
-  verses.textContent='ইন্টারনেট সংযোগ পরীক্ষা করে আবার সূরাটি নির্বাচন করুন।';
+  try{
+   const saved=await getData('surah-'+number);
+   if(!saved) throw new Error();
+   arabic=saved.arabic;
+   bangla=saved.bangla;
+  }catch(e){
+   title.textContent='এই সূরাটি এখনো সেভ করা হয়নি';
+   verses.textContent='এই সূরাটি প্রথমবার ডাউনলোড করতে ইন্টারনেট চালু করুন।';
+   return;
+  }
  }
+
+ title.textContent=arabic.name;
+ document.getElementById('surahInfo').textContent=
+  arabic.englishName+' • '+arabic.numberOfAyahs+' আয়াত';
+
+ verses.replaceChildren();
+ arabic.ayahs.forEach((ayah,index)=>{
+  const section=document.createElement('article');
+  section.className='ayah';
+  const numberText=document.createElement('div');
+  numberText.className='number';
+  numberText.textContent='আয়াত '+ayah.numberInSurah;
+  const arabicText=document.createElement('div');
+  arabicText.className='arabic';
+  arabicText.textContent=ayah.text;
+  const translation=document.createElement('div');
+  translation.className='translation';
+  translation.textContent=bangla.ayahs[index].text;
+  section.append(numberText,arabicText,translation);
+  verses.appendChild(section);
+ });
 }
 
 document.getElementById('back').addEventListener('click',()=>{

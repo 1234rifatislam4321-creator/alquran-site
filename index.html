@@ -167,5 +167,55 @@ if("serviceWorker" in navigator){
  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
 }
 </script>
+
+<style>
+#supportPopup{
+ position:fixed;inset:0;z-index:999999;
+ background:#061a14;
+ display:flex;align-items:center;justify-content:center;
+}
+#supportBanner{
+ position:relative;width:100vw;height:100dvh;
+ display:flex;align-items:center;justify-content:center;
+}
+#supportBanner img{
+ width:100%;height:100%;object-fit:contain;
+}
+#supportClose{
+ position:absolute;right:2%;top:2%;
+ width:52px;height:52px;border:0;border-radius:50%;
+ background:#e11;color:white;font-size:38px;font-weight:bold;
+ z-index:3;
+}
+#supportWhatsApp{
+ position:absolute;right:2%;bottom:5%;
+ width:57%;height:25%;z-index:2;
+}
+</style>
+
+<div id="supportPopup">
+ <div id="supportBanner">
+  <img src="./support-banner.svg" alt="আল-কুরআনুল কারীম">
+  <button id="supportClose">×</button>
+  <a id="supportWhatsApp"
+   href="https://wa.me/8801577281143"
+   target="_blank" rel="noopener"
+   aria-label="হোয়াটসঅ্যাপে জানান"></a>
+ </div>
+</div>
+
+<script>
+(()=>{
+ const popup=document.getElementById('supportPopup');
+ document.getElementById('supportClose').onclick=()=>{
+  popup.style.display='none';
+ };
+ popup.addEventListener('click',e=>{
+  if(e.target===popup || e.target.tagName==='IMG')
+   popup.style.display='none';
+ });
+})();
+</script>
+
 </body>
 </html>

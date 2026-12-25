@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900">
+<defs>
+<linearGradient id="bg" x2="1" y2="1">
+<stop stop-color="#062d20"/><stop offset="1" stop-color="#00140f"/>
+</linearGradient>
+<linearGradient id="gold" x2="0" y2="1">
+<stop stop-color="#ffe9a0"/><stop offset="1" stop-color="#c58b28"/>
+</linearGradient>
+</defs>
+<rect width="600" height="900" fill="url(#bg)"/>
+<circle cx="300" cy="310" r="210" fill="#0c4932"/>
+<path d="M0 250 Q150 80 300 250 Q450 80 600 250" fill="none" stroke="#c89b42" stroke-width="3"/>
+<g fill="url(#gold)">
+<path d="M80 0 L80 100 M65 100 H95 L80 125Z"/>
+<path d="M520 0 L520 100 M505 100 H535 L520 125Z"/>
+<path d="M300 30 L300 120 M285 120 H315 L300 145Z"/>
+</g>
+<path d="M0 470 Q100 390 200 470 V900 H0Z M400 470 Q500 390 600 470 V900 H400Z" fill="#031c15"/>
+<path d="M180 360 Q300 220 420 360 V490 H180Z" fill="#d3a64c"/>
+<path d="M195 365 Q300 250 405 365 V480 H195Z" fill="#06402d"/>
+<text x="300" y="105" text-anchor="middle" fill="#ffe5a0" font-size="34" font-weight="bold">আল-কুরআনুল কারীম</text>
+<rect x="205" y="145" width="190" height="55" rx="27" fill="#d5a746"/>
+<text x="300" y="182" text-anchor="middle" fill="#123322" font-size="29" font-weight="bold">এটি একদম ফ্রি!</text>
+<text x="300" y="555" text-anchor="middle" fill="#fff0c2" font-size="31" font-weight="bold">কোনো ভুল পেলে</text>
+<text x="300" y="610" text-anchor="middle" fill="#fff0c2" font-size="29">অবশ্যই আমাদের জানান।</text>
+<text x="300" y="665" text-anchor="middle" fill="#fff0c2" font-size="27">নিচের WhatsApp বাটনে চাপ দিন</text>
+<rect x="105" y="720" width="390" height="95" rx="22" fill="#168b4b"/>
+<text x="300" y="780" text-anchor="middle" fill="white" font-size="34" font-weight="bold">☘ হোয়াটসঅ্যাপে জানান</text>
+<text x="300" y="865" text-anchor="middle" fill="#d9bd75" font-size="20">আল-কুরআনুল কারীম</text>
+</svg>
