@@ -138,7 +138,221 @@ nav{gap:15px}
 <footer>
 <p>© 2026 Al-Quranul Kareem | পবিত্র কুরআনের জন্য একটি উদ্যোগ</p>
 </footer>
-<a href="https://wa.me/8801577281143" target="_blank" rel="noopener" aria-label="WhatsApp Support" style="position:fixed;right:18px;bottom:100px;z-index:9999;width:50px;height:50px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px #0006"><img src="https://cdn.simpleicons.org/whatsapp/FFFFFF" alt="WhatsApp" style="width:28px;height:28px"></a>
+
+<style>
+.float-assistant{
+ position:fixed;
+ bottom:100px;
+ z-index:9998;
+ width:76px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:5px;
+ text-decoration:none;
+ font-family:inherit;
+}
+.float-ai{left:12px;border:0;background:transparent;padding:0;cursor:pointer}
+.float-wa{right:12px}
+.float-circle{
+ width:58px;height:58px;
+ border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:0 3px 15px #0007;
+}
+.float-ai .float-circle{
+ background:radial-gradient(circle at 35% 25%,#65eaff,#0877ff 55%,#061b86);
+ border:2px solid #65eaff;
+ box-shadow:0 0 12px #00bfff,0 0 25px #0877ff88;
+}
+.float-wa .float-circle{
+ background:#25D366;
+ border:2px solid #8bffb4;
+ box-shadow:0 0 12px #25D366,0 0 24px #25D36677;
+}
+.float-circle svg{width:39px;height:39px}
+.float-label{
+ display:block;
+ min-width:76px;
+ padding:5px 7px;
+ border-radius:20px;
+ text-align:center;
+ font-size:12px;
+ font-weight:700;
+ white-space:nowrap;
+ color:white;
+}
+.float-ai .float-label{
+ background:linear-gradient(135deg,#0754d8,#082b91);
+ border:1px solid #63cfff;
+ box-shadow:0 0 10px #087bff88;
+}
+.float-wa .float-label{
+ background:linear-gradient(135deg,#087c39,#075b2d);
+ border:1px solid #64ff9b;
+ box-shadow:0 0 10px #25d36677;
+}
+@media(max-width:380px){
+ .float-assistant{bottom:90px}
+ .float-ai{left:7px}
+ .float-wa{right:7px}
+}
+</style>
+
+<button class="float-assistant float-ai" type="button"
+ id="aiAssistantButton" aria-label="AI সহকারী">
+ <span class="float-circle">
+  <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+   <rect x="13" y="17" width="38" height="32" rx="12" fill="#e8faff" stroke="#073d91" stroke-width="3"/>
+   <path d="M32 8v8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+   <circle cx="32" cy="6" r="4" fill="#65f5ff"/>
+   <rect x="19" y="25" width="26" height="15" rx="7" fill="#071d52"/>
+   <circle cx="26" cy="32" r="3.5" fill="#28eaff"/>
+   <circle cx="38" cy="32" r="3.5" fill="#28eaff"/>
+   <path d="M25 44q7 6 14 0" fill="none" stroke="#1688ff" stroke-width="2.5" stroke-linecap="round"/>
+   <path d="M13 28H8v12h5M51 28h5v12h-5" fill="#bcefff" stroke="#073d91" stroke-width="2"/>
+   <path d="M23 49v6m18-6v6" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+ </span>
+ <span class="float-label">AI সহকারী</span>
+</button>
+
+<a class="float-assistant float-wa"
+ href="https://wa.me/8801577281143"
+ target="_blank" rel="noopener" aria-label="WhatsApp Support">
+ <span class="float-circle">
+  <img src="https://cdn.simpleicons.org/whatsapp/FFFFFF"
+   alt="WhatsApp" style="width:35px;height:35px">
+ </span>
+ <span class="float-label">WhatsApp</span>
+</a>
+
+
+<style>
+#aiChatPage{
+ position:fixed;inset:0;z-index:99990;
+ background:#061a14;color:#fff;
+ display:none;flex-direction:column;
+ font-family:inherit;
+}
+#aiChatPage.active{display:flex}
+.ai-header{
+ display:flex;align-items:center;gap:12px;
+ padding:15px;background:#0b3025;
+ border-bottom:1px solid #c6a653;
+}
+.ai-avatar{
+ width:44px;height:44px;border-radius:50%;
+ background:linear-gradient(135deg,#65eaff,#0877ff);
+ display:grid;place-items:center;font-size:25px;
+}
+.ai-headtext{flex:1}
+.ai-headtext strong{display:block;color:#f2d27b;font-size:17px}
+.ai-headtext small{color:#9ed7b9}
+.ai-close{
+ background:#183e30;color:white;border:1px solid #c6a653;
+ border-radius:50%;width:38px;height:38px;font-size:24px;
+}
+.ai-welcome{
+ margin:auto 20px;text-align:center;
+}
+.ai-welcome h2{color:#f2d27b}
+.ai-welcome p{color:#c5d9cf;line-height:1.8}
+.ai-input-area{
+ padding:12px;background:#0b3025;
+ border-top:1px solid #c6a653;
+}
+.ai-input-row{display:flex;gap:8px;align-items:center}
+#aiMessage{
+ flex:1;min-width:0;padding:13px;border-radius:25px;
+ border:1px solid #638c75;background:#102a20;
+ color:white;font-size:15px;outline:none;
+}
+.ai-send{
+ border:0;border-radius:50%;width:46px;height:46px;
+ background:#d4ae53;color:#10251b;font-size:21px;
+}
+.ai-tools{display:flex;gap:18px;padding:8px 5px 0;color:#c8d8ce;font-size:13px}
+#aiMessages{flex:1;overflow:auto;padding:15px}
+.ai-message{
+ max-width:85%;padding:11px 14px;margin:10px 0;
+ border-radius:15px;line-height:1.6;white-space:pre-wrap;
+}
+.ai-user{margin-left:auto;background:#155c43}
+.ai-bot{margin-right:auto;background:#173b2e;border:1px solid #456c55}
+</style>
+
+<div id="aiChatPage">
+ <div class="ai-header">
+  <div class="ai-avatar">🤖</div>
+  <div class="ai-headtext">
+   <strong>আল-কুরআন AI সহকারী</strong>
+   <small>ইসলাম ও ওয়েবসাইট সম্পর্কিত সহায়তা</small>
+  </div>
+  <button class="ai-close" id="aiClose">×</button>
+ </div>
+ <div id="aiMessages">
+  <div class="ai-welcome">
+   <div style="font-size:55px">🤖</div>
+   <h2>আসসালামু আলাইকুম!</h2>
+   <p>আল-কুরআনুল কারীম AI সহকারীতে স্বাগতম।<br>
+   ইসলামিক বিষয় ও ওয়েবসাইট ব্যবহার সম্পর্কে প্রশ্ন করতে পারবেন।</p>
+  </div>
+ </div>
+ <div class="ai-input-area">
+  <div class="ai-input-row">
+   <input id="aiMessage" placeholder="আপনার প্রশ্ন লিখুন..." autocomplete="off">
+   <button class="ai-send" id="aiSend">➤</button>
+  </div>
+  <div class="ai-tools">
+   <span>📷 ছবি</span>
+   <span>🎙️ ভয়েস</span>
+   <span>⚙️ সেটিংস</span>
+  </div>
+ </div>
+</div>
+
+<script>
+(()=>{
+ const page=document.getElementById("aiChatPage");
+ const messages=document.getElementById("aiMessages");
+ const input=document.getElementById("aiMessage");
+
+ document.getElementById("aiAssistantButton").onclick=()=>{
+  page.classList.add("active");
+ };
+ document.getElementById("aiClose").onclick=()=>{
+  page.classList.remove("active");
+ };
+
+ function sendMessage(){
+  const value=input.value.trim();
+  if(!value)return;
+
+  const welcome=messages.querySelector(".ai-welcome");
+  if(welcome)welcome.remove();
+
+  const user=document.createElement("div");
+  user.className="ai-message ai-user";
+  user.textContent=value;
+  messages.appendChild(user);
+
+  const reply=document.createElement("div");
+  reply.className="ai-message ai-bot";
+  reply.textContent="আপনার প্রশ্নটি গ্রহণ করা হয়েছে। AI সংযোগ পরের ধাপে চালু করা হবে।";
+  messages.appendChild(reply);
+
+  input.value="";
+  messages.scrollTop=messages.scrollHeight;
+ }
+ document.getElementById("aiSend").onclick=sendMessage;
+ input.addEventListener("keydown",e=>{
+  if(e.key==="Enter")sendMessage();
+ });
+})();
+</script>
+
+
 
 <script>
 let installPrompt=null;
