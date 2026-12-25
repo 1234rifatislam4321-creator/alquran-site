@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Al-Quran Al-Kareem</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#061b16;
+ color:#fff;
+ font-family:Arial,sans-serif;
+ text-align:center;
+}
+header{
+ padding:55px 15px;
+ background:linear-gradient(145deg,#07513c,#061b16);
+ border-bottom:1px solid #c9a653;
+}
+.arabic{font-size:42px;color:#e7c779}
+h1{color:#e7c779;font-size:27px}
+p{color:#c9d5ce}
+main{padding:35px 15px}
+</style>
+</head>
+<body>
+<header>
+<div class="arabic">الْقُرْآنُ الْكَرِيمُ</div>
+<h1>Al-Quran Al-Kareem</h1>
+<p>পবিত্র আল-কোরআন শরিফ</p>
+</header>
+<main>
+<h2>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</h2>
+<p>আসসালামু আলাইকুম</p>
+</main>
+
+<div id="ghazal"></div>
+
+<script>
+const videoId="cNMyUl0xwEI";
+
+function playGhazal(){
+ document.getElementById("ghazal").innerHTML=
+ `<iframe width="1" height="1"
+ src="https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1"
+ allow="autoplay; encrypted-media"></iframe>`;
+}
+
+function stopGhazal(){
+ document.getElementById("ghazal").innerHTML="";
+}
+
+//window.addEventListener("load",playGhazal);
+</script>
+</body>
+</html>
