@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071c16">
+<title>অডিও তিলাওয়াত | আল-কুরআনুল কারীম</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#17432e,#061a14 65%);color:#f8f5eb;font-family:'Hind Siliguri',sans-serif;min-height:100vh}
+header{text-align:center;padding:20px;background:#0b3024;border-bottom:1px solid #d9b86c}
+header h2{color:#e7c779;margin:5px}
+a{color:#e7c779;text-decoration:none}
+main{max-width:850px;margin:auto;padding:20px 14px}
+.heading{text-align:center;color:#e7c779;margin:10px 0 18px}
+.panel{background:#0c2b20;border:1px solid #b99a5066;border-radius:17px;padding:16px;margin-bottom:16px;box-shadow:0 8px 24px #0004}
+#surahList{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.item{width:100%;background:linear-gradient(145deg,#174632,#0c2b20);border:1px solid #c9a65366;border-radius:12px;padding:13px;color:white;text-align:left;font:inherit;cursor:pointer}
+.item:active{background:#285c40}
+.item strong{color:#e7c779}
+#reciters{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.reciter{background:#123b2b;border:1px solid #c9a65366;border-radius:14px;padding:15px 8px;text-align:center;cursor:pointer;color:white;font:inherit}
+.avatar{width:62px;height:62px;border-radius:50%;margin:0 auto 9px;background:linear-gradient(145deg,#e8cc7c,#8a672d);color:#173525;display:grid;place-items:center;font-size:27px;font-family:serif;border:2px solid #f1d994}
+button{font:inherit}
+#player{display:none}
+#player h2{text-align:center;color:#e7c779}
+#player .arabic{font:30px Amiri,serif;text-align:center;direction:rtl;color:#f2d58d}
+audio{width:100%;margin-top:15px;accent-color:#d9b86c}
+.controls{display:flex;justify-content:center;gap:12px;margin-top:14px}
+.controls button,.backbtn{border:1px solid #d9b86c;border-radius:10px;background:#d9b86c;color:#14251b;padding:10px 17px;font-weight:bold;cursor:pointer}
+#message{text-align:center;color:#e7c779;padding:16px}
+.hidden{display:none}
+.small{font-size:13px;color:#cbd9ce;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← হোমপেজে ফিরুন</a>
+<h2>🎧 পবিত্র কুরআনের অডিও তিলাওয়াত</h2>
+</header>
+<main>
+<section id="surahPage">
+<h3 class="heading">পছন্দের সূরা নির্বাচন করুন</h3>
+<div class="panel"><div id="surahList"></div></div>
+</section>
+
+<section id="reciterPage" class="hidden">
+<button class="backbtn" onclick="showSurahs()">← সূরার তালিকা</button>
+<h3 class="heading" id="selectedSurah"></h3>
+<p class="small">আপনার পছন্দের কারী নির্বাচন করুন</p>
+<div class="panel"><div id="reciters"></div></div>
+</section>
+
+<section id="player" class="panel">
+<button class="backbtn" onclick="showReciters()">← কারীদের তালিকা</button>
+<h2 id="playerSurah"></h2>
+<p class="small" id="playerReciter"></p>
+<div class="arabic">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+<audio id="audio" controls preload="none"></audio>
+<p class="small" id="ayahInfo">তিলাওয়াত প্রস্তুত হচ্ছে...</p>
+<div class="controls">
+<button onclick="previousAyah()">⏮ আগের</button>
+<button onclick="togglePlay()" id="playBtn">▶ চালু</button>
+<button onclick="nextAyah()">পরের ⏭</button>
+</div>
+<p class="small">অডিওর বার টেনে সামনে বা পেছনে শুনতে পারবেন।</p>
+</section>
+<div id="message">সূরার তালিকা লোড হচ্ছে...</div>
+</main>
+<script>
+const API='https://api.alquran.cloud/v1';
+const reciters=[
+ {id:'ar.alafasy',name:'মিশারি রাশিদ আল-আফাসি',initial:'م'},
+ {id:'ar.abdulbasitmurattal',name:'আব্দুল বাসিত',initial:'ع'},
+ {id:'ar.husary',name:'মাহমুদ খলিল আল-হুসারি',initial:'م'},
+ {id:'ar.minshawi',name:'মুহাম্মদ সিদ্দিক আল-মিনশাওয়ি',initial:'م'}
+];
+let surahs=[],selected=null,edition=null,ayahs=[],current=0;
+const audio=document.getElementById('audio');
+const msg=document.getElementById('message');
+
+function showMessage(t){msg.textContent=t;msg.style.display='block'}
+function hideMessage(){msg.style.display='none'}
+
+async function loadSurahs(){
+ try{
+  const r=await fetch(API+'/surah');
+  if(!r.ok)throw Error();
+  const j=await r.json();
+  surahs=j.data;
+  document.getElementById('surahList').innerHTML=surahs.map(s=>
+   `<button class="item" onclick="chooseSurah(${s.number})"><strong>${s.number}.</strong> ${s.name}<br><small>${s.englishName}</small></button>`
+  ).join('');
+  hideMessage();
+ }catch(e){showMessage('সূরার তালিকা আনতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।')}
+}
+function chooseSurah(n){
+ selected=surahs.find(s=>s.number===n);
+ document.getElementById('surahPage').classList.add('hidden');
+ document.getElementById('reciterPage').classList.remove('hidden');
+ document.getElementById('selectedSurah').textContent=selected.name+' — '+selected.englishName;
+ document.getElementById('reciters').innerHTML=reciters.map((r,i)=>
+ `<button class="reciter" onclick="playSurah('${r.id}')"><div class="avatar">${r.initial}</div><strong>${r.name}</strong><div class="small">তিলাওয়াত শুনুন</div></button>`
+ ).join('');
+}
+function showSurahs(){
+ audio.pause();document.getElementById('player').style.display='none';
+ document.getElementById('reciterPage').classList.add('hidden');
+ document.getElementById('surahPage').classList.remove('hidden');
+}
+function showReciters(){
+ audio.pause();document.getElementById('player').style.display='none';
+ document.getElementById('reciterPage').classList.remove('hidden');
+}
+async function playSurah(id){
+ edition=reciters.find(r=>r.id===id);
+ document.getElementById('reciterPage').classList.add('hidden');
+ document.getElementById('player').style.display='block';
+ document.getElementById('playerSurah').textContent=selected.name+' — '+selected.englishName;
+ document.getElementById('playerReciter').textContent='কারী: '+edition.name;
+ showMessage('তিলাওয়াত লোড হচ্ছে...');
+ try{
+  const r=await fetch(`${API}/surah/${selected.number}/${edition.id}`);
+  if(!r.ok)throw Error();
+  const j=await r.json();
+  ayahs=j.data.ayahs;
+  current=0;
+  hideMessage();
+  playCurrent();
+ }catch(e){showMessage('অডিও আনতে সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।')}
+}
+function playCurrent(){
+ if(!ayahs.length)return;
+ audio.src=ayahs[current].audio;
+ document.getElementById('ayahInfo').textContent='আয়াত '+(current+1)+' / '+ayahs.length;
+ audio.play().then(()=>document.getElementById('playBtn').textContent='⏸ বিরতি').catch(()=>document.getElementById('playBtn').textContent='▶ চালু');
+}
+function nextAyah(){if(current<ayahs.length-1){current++;playCurrent()}else{document.getElementById('ayahInfo').textContent='এই সূরার তিলাওয়াত শেষ।'}}
+function previousAyah(){if(current>0){current--;playCurrent()}else{audio.currentTime=0;audio.play()}}
+function togglePlay(){if(audio.paused){audio.play();document.getElementById('playBtn').textContent='⏸ বিরতি'}else{audio.pause();document.getElementById('playBtn').textContent='▶ চালু'}}
+audio.addEventListener('ended',()=>{if(current<ayahs.length-1){current++;playCurrent()}else{document.getElementById('playBtn').textContent='▶ চালু';document.getElementById('ayahInfo').textContent='তিলাওয়াত শেষ হয়েছে।'}});
+audio.addEventListener('play',()=>document.getElementById('playBtn').textContent='⏸ বিরতি');
+audio.addEventListener('pause',()=>document.getElementById('playBtn').textContent='▶ চালু');
+loadSurahs();
+</script>
+</body>
+</html>
