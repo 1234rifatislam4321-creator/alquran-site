@@ -215,7 +215,7 @@ const utterance=new SpeechSynthesisUtterance(d.pron || d.meaning);
 utterance.lang='bn-BD';
 utterance.rate=0.8;
 utterance.onend=()=>{btn.textContent='🔊 শুনুন';currentButton=null};
-utterance.onerror=()=>{btn.textContent='🔊 শুনুন';currentButton=null;alert('বাংলা ভয়েস চালু নেই। ফোনের বাংলা Text-to-Speech সেটিংস পরীক্ষা করুন।')};
+utterance.onerror=()=>{btn.textContent='🔊 শুনুন';currentButton=null};
 currentButton=btn;
 btn.textContent='⏹ থামান';
 currentAudio=utterance;
