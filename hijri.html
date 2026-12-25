@@ -82,18 +82,43 @@ footer{text-align:center;color:#80978a;font-size:12px;padding:25px}
 </main>
 <footer>আল-কুরআনুল কারীম • ইসলামি ক্যালেন্ডার</footer>
 <script>
-const now=new Date();
-const options={day:'numeric',month:'long',year:'numeric',calendar:'islamic',timeZone:'Asia/Dhaka'};
-try{
- const hijri=new Intl.DateTimeFormat('bn-BD-u-ca-islamic',options).format(now);
- const arabic=new Intl.DateTimeFormat('ar-SA-u-ca-islamic',options).format(now);
- document.getElementById('hijriDate').textContent=hijri;
- document.getElementById('arabicDate').textContent=arabic;
-}catch(e){
- document.getElementById('hijriDate').textContent='হিজরি তারিখ পাওয়া যায়নি';
+const months = [
+'মহররম','সফর','রবিউল আউয়াল','রবিউস সানি',
+'জমাদিউল আউয়াল','জমাদিউস সানি','রজব','শাবান',
+'রমজান','শাওয়াল','জিলকদ','জিলহজ'
+];
+
+async function loadHijriDate(){
+ try{
+  const response = await fetch('./hijri-data.json?time='+Date.now(), {cache:'no-store'});
+  if(!response.ok) throw new Error('তারিখ লোড হয়নি');
+  const data = await response.json();
+  const h = data.hijri;
+  const day = Number(h.day);
+  const month = Number(h.month);
+
+  document.getElementById('hijriDate').textContent =
+   `${day} ${months[month-1]}, ${h.year} হিজরি সন`;
+
+  const arDigits = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+  document.getElementById('arabicDate').textContent =
+   `${arDigits(day)} ${h.monthArabic} ${arDigits(h.year)} هـ`;
+
+  const date = new Date(data.gregorianDate+'T12:00:00+06:00');
+  document.getElementById('gregorianDate').textContent =
+   'ইংরেজি তারিখ: '+new Intl.DateTimeFormat('bn-BD',{
+    day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Dhaka'
+   }).format(date);
+
+  document.getElementById('status').textContent =
+   data.status || 'সম্ভাব্য হিসাব';
+ }catch(error){
+  document.getElementById('hijriDate').textContent='হিজরি তারিখ লোড করা যায়নি';
+  document.getElementById('status').textContent='তারিখ আপডেটের অপেক্ষায়';
+  console.error(error);
+ }
 }
-document.getElementById('gregorianDate').textContent=
-'ইংরেজি তারিখ: '+new Intl.DateTimeFormat('bn-BD',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Dhaka'}).format(now);
+loadHijriDate();
 </script>
 </body>
 </html>
