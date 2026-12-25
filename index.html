@@ -1,58 +1,113 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Al-Quran Al-Kareem</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071c16">
+<title>আল-কুরআনুল কারীম | Al-Quranul Kareem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#061b16;
- color:#fff;
- font-family:Arial,sans-serif;
- text-align:center;
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#d9b86c;--green:#0b3024;--bg:#061a14}
+body{background:var(--bg);color:#f8f5eb;font-family:'Hind Siliguri',sans-serif}
+header{padding:18px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff15}
+.logo{font-size:20px;font-weight:700;color:var(--gold)}
+nav{display:flex;gap:25px}
+nav a{color:#ddd;text-decoration:none;font-size:15px}
+.hero{text-align:center;padding:85px 20px 75px;background:radial-gradient(ellipse at center,#174b36 0%,#09271c 55%,#061a14 100%)}
+.bismillah{font-family:Amiri,serif;font-size:36px;color:var(--gold);margin-bottom:28px;line-height:1.8}
+.hero h1{font-size:clamp(30px,6vw,52px);color:#f1d48d;margin-bottom:12px}
+.hero p{color:#c3d1c8;font-size:17px}
+.arabic{font-family:Amiri,serif;color:var(--gold)}
+.hero .arabic{font-size:clamp(38px,7vw,65px);margin-bottom:15px}
+.buttons{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:32px}
+.btn{padding:13px 28px;border-radius:30px;text-decoration:none;font-weight:600}
+.primary{background:var(--gold);color:#17251b}
+.secondary{border:1px solid var(--gold);color:var(--gold)}
+.container{max-width:1100px;margin:auto;padding:55px 20px}
+.section-title{text-align:center;font-size:28px;color:var(--gold);margin-bottom:12px}
+.section-sub{text-align:center;color:#aabbb1;margin-bottom:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:linear-gradient(145deg,#123b2b,#0b261d);border:1px solid #c9a65335;border-radius:17px;padding:27px 20px;text-align:center}
+.card .icon{font-size:32px;margin-bottom:12px}
+.card h3{color:#f0d38b;font-size:20px;margin-bottom:8px}
+.card p{color:#b8c9bf;font-size:14px;line-height:1.8}
+.welcome{background:#0c2b20;border:1px solid #c9a65350;border-radius:18px;padding:35px 20px;text-align:center}
+.welcome .arabic{font-size:32px;margin-bottom:12px}
+.welcome p{color:#c4d2c9;line-height:1.9}
+footer{text-align:center;padding:25px;color:#9bada2;border-top:1px solid #ffffff15;font-size:13px}
+@media(max-width:600px){
+ header{padding:15px;flex-direction:column;gap:12px}
+ nav{gap:16px;flex-wrap:wrap;justify-content:center}
+ .hero{padding:65px 15px}
+ .bismillah{font-size:28px}
+ .container{padding:40px 16px}
 }
-header{
- padding:55px 15px;
- background:linear-gradient(145deg,#07513c,#061b16);
- border-bottom:1px solid #c9a653;
-}
-.arabic{font-size:42px;color:#e7c779}
-h1{color:#e7c779;font-size:27px}
-p{color:#c9d5ce}
-main{padding:35px 15px}
 </style>
 </head>
 <body>
+
 <header>
-<div class="arabic">الْقُرْآنُ الْكَرِيمُ</div>
-<h1>Al-Quran Al-Kareem</h1>
-<p>পবিত্র আল-কোরআন শরিফ</p>
+<div class="logo">☪ আল-কুরআনুল কারীম</div>
+<nav>
+<a href="#home">হোম</a>
+<a href="#features">বৈশিষ্ট্য</a>
+<a href="#about">আমাদের সম্পর্কে</a>
+</nav>
 </header>
+
+<section class="hero" id="home">
+<div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+<div class="arabic">الْقُرْآنُ الْكَرِيمُ</div>
+<h1>আল-কুরআনুল কারীম</h1>
+<p>পবিত্র কুরআন পড়ুন, শুনুন এবং বুঝুন</p>
+<div class="buttons">
+<a href="#features" class="btn primary">শুরু করুন</a>
+<a href="#about" class="btn secondary">আরও জানুন</a>
+</div>
+</section>
+
 <main>
-<h2>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</h2>
-<p>আসসালামু আলাইকুম</p>
+<section class="container" id="features">
+<h2 class="section-title">আপনার কুরআন পাঠের সঙ্গী</h2>
+<p class="section-sub">একটি সুন্দর ও সহজ কুরআন পাঠের অভিজ্ঞতার জন্য</p>
+<div class="cards">
+<div class="card">
+<div class="icon">📖</div>
+<h3>আল-কুরআন</h3>
+<p>১১৪টি সূরা ও ৩০ পারা নিয়ে কুরআন পাঠের সুবিধা।</p>
+</div>
+<div class="card">
+<div class="icon">🎧</div>
+<h3>অডিও তিলাওয়াত</h3>
+<p>বিভিন্ন কারীর আসল কণ্ঠে কুরআন তিলাওয়াত শোনার সুবিধা।</p>
+</div>
+<div class="card">
+<div class="icon">🌙</div>
+<h3>বাংলা অনুবাদ</h3>
+<p>আরবি আয়াতের পাশাপাশি বাংলা অর্থ পড়ার সুবিধা।</p>
+</div>
+<div class="card">
+<div class="icon">🔖</div>
+<h3>বুকমার্ক</h3>
+<p>আপনার পছন্দের আয়াত সংরক্ষণ করে রাখার সুবিধা।</p>
+</div>
+</div>
+</section>
+
+<section class="container" id="about">
+<div class="welcome">
+<div class="arabic">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</div>
+<h2 class="section-title">আসুন, কুরআনের পথে চলি</h2>
+<p>আমাদের লক্ষ্য হলো সবার জন্য সহজ, সুন্দর ও নির্ভরযোগ্য কুরআন পাঠের একটি ওয়েবসাইট তৈরি করা।</p>
+</div>
+</section>
 </main>
 
-<div id="ghazal"></div>
+<footer>
+<p>© 2026 Al-Quranul Kareem | পবিত্র কুরআনের জন্য একটি উদ্যোগ</p>
+</footer>
 
-<script>
-const videoId="cNMyUl0xwEI";
-
-function playGhazal(){
- document.getElementById("ghazal").innerHTML=
- `<iframe width="1" height="1"
- src="https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1"
- allow="autoplay; encrypted-media"></iframe>`;
-}
-
-function stopGhazal(){
- document.getElementById("ghazal").innerHTML="";
-}
-
-//window.addEventListener("load",playGhazal);
-</script>
 </body>
 </html>
