@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071c16">
+<title>কুরআন পাঠ | আল-কুরআনুল কারীম</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#061a14;color:#f8f5eb;font-family:'Hind Siliguri',sans-serif}
+header{padding:20px;text-align:center;background:#0b3024;border-bottom:1px solid #d9b86c}
+header h1{color:#e7c779;margin:5px}
+header a{color:#e7c779;text-decoration:none}
+main{max-width:900px;margin:auto;padding:22px 15px}
+.panel{background:#0c2b20;border:1px solid #c9a65350;border-radius:15px;padding:18px;margin-bottom:18px}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid #c9a653;background:#061a14;color:white;font-size:16px}
+button{padding:10px 16px;border:1px solid #d9b86c;border-radius:9px;background:#d9b86c;color:#14251b;font-weight:bold;font-family:inherit;cursor:pointer}
+#surahList{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.surah{background:#123b2b;border:1px solid #c9a65345;border-radius:12px;padding:15px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;color:white;cursor:pointer}
+.surah:hover{background:#1a4b36}
+.surah strong{color:#e7c779}
+.arabic{font-family:Amiri,serif;direction:rtl;text-align:right;color:#f0d38b}
+#surahTitle{text-align:center;color:#e7c779}
+.ayah{padding:22px 8px;border-bottom:1px solid #ffffff20}
+.ayah .arabic{font-size:29px;line-height:2.1}
+.translation{color:#d6e0d9;font-size:17px;line-height:1.9;margin-top:12px}
+.number{color:#d9b86c;font-size:14px}
+#reader{display:none}
+#message{text-align:center;color:#d9b86c;padding:20px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← মূল পেজে ফিরে যান</a>
+<h1>الْقُرْآنُ الْكَرِيمُ</h1>
+<div>পবিত্র আল-কুরআন পাঠ</div>
+</header>
+
+<main>
+<section id="listing">
+<div class="panel">
+<h2 style="color:#e7c779;text-align:center">১১৪টি সূরা</h2>
+<p style="text-align:center;color:#c3d1c8">আপনার পছন্দের সূরা নির্বাচন করুন</p>
+<input id="search" type="search" placeholder="সূরার নাম দিয়ে খুঁজুন...">
+</div>
+<div id="message">সূরার তালিকা লোড হচ্ছে...</div>
+<div id="surahList"></div>
+</section>
+
+<section id="reader">
+<div class="panel">
+<button id="back">← সূরার তালিকায় ফিরুন</button>
+<h2 id="surahTitle"></h2>
+<p id="surahInfo" style="text-align:center;color:#c3d1c8"></p>
+</div>
+<div class="panel" id="verses"></div>
+</section>
+</main>
+
+<script>
+const API='https://api.alquran.cloud/v1';
+let allSurahs=[];
+
+async function loadSurahs(){
+ const message=document.getElementById('message');
+ try{
+  const response=await fetch(API+'/surah');
+  if(!response.ok) throw new Error();
+  const result=await response.json();
+  allSurahs=result.data;
+  showSurahs(allSurahs);
+  message.textContent='';
+ }catch(error){
+  message.textContent='সূরার তালিকা আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
+ }
+}
+
+function showSurahs(items){
+ const list=document.getElementById('surahList');
+ list.replaceChildren();
+ items.forEach(s=>{
+  const button=document.createElement('button');
+  button.className='surah';
+  const left=document.createElement('span');
+  left.innerHTML='<strong>'+s.number+'.</strong> '+s.englishName;
+  const right=document.createElement('span');
+  right.className='arabic';
+  right.textContent=s.name;
+  button.append(left,right);
+  button.addEventListener('click',()=>loadSurah(s.number));
+  list.appendChild(button);
+ });
+}
+
+document.getElementById('search').addEventListener('input',e=>{
+ const q=e.target.value.trim().toLowerCase();
+ showSurahs(allSurahs.filter(s=>
+  s.englishName.toLowerCase().includes(q) ||
+  s.name.includes(q) ||
+  String(s.number)===q
+ ));
+});
+
+async function loadSurah(number){
+ document.getElementById('listing').style.display='none';
+ document.getElementById('reader').style.display='block';
+ const title=document.getElementById('surahTitle');
+ const verses=document.getElementById('verses');
+ title.textContent='সূরা লোড হচ্ছে...';
+ verses.textContent='আয়াত আনা হচ্ছে...';
+ window.scrollTo(0,0);
+ try{
+  const response=await fetch(API+'/surah/'+number+'/editions/quran-uthmani,bn.bengali');
+  if(!response.ok) throw new Error();
+  const result=await response.json();
+  const arabic=result.data[0];
+  const bangla=result.data[1];
+  title.textContent=arabic.name;
+  document.getElementById('surahInfo').textContent=
+   arabic.englishName+' • '+arabic.numberOfAyahs+' আয়াত';
+  verses.replaceChildren();
+
+  arabic.ayahs.forEach((ayah,index)=>{
+   const section=document.createElement('article');
+   section.className='ayah';
+   const numberText=document.createElement('div');
+   numberText.className='number';
+   numberText.textContent='আয়াত '+ayah.numberInSurah;
+   const arabicText=document.createElement('div');
+   arabicText.className='arabic';
+   arabicText.textContent=ayah.text;
+   const translation=document.createElement('div');
+   translation.className='translation';
+   translation.textContent=bangla.ayahs[index].text;
+   section.append(numberText,arabicText,translation);
+   verses.appendChild(section);
+  });
+ }catch(error){
+  title.textContent='লোড করা যায়নি';
+  verses.textContent='ইন্টারনেট সংযোগ পরীক্ষা করে আবার সূরাটি নির্বাচন করুন।';
+ }
+}
+
+document.getElementById('back').addEventListener('click',()=>{
+ document.getElementById('reader').style.display='none';
+ document.getElementById('listing').style.display='block';
+ window.scrollTo(0,0);
+});
+
+loadSurahs();
+</script>
+</body>
+</html>
