@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<link rel="manifest" href="./manifest.json">\n<link rel="icon" href="./icon-192.png">\n<link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="theme-color" content="#061a14">
 <title>আল-কুরআনুল কারীম</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -45,6 +45,13 @@ nav{gap:15px}
 .cards{grid-template-columns:1fr}
 .card{min-height:200px}
 }
+
+.install-app-section{max-width:1100px;margin:0 auto 30px;padding:0 18px}
+.install-app-box{border:1px solid #e1c27a99;border-radius:20px;background:linear-gradient(135deg,#174b35,#092219);padding:25px 18px;text-align:center;box-shadow:0 10px 28px #0005}
+.install-app-box h2{color:#f2d995;font-size:23px;margin-bottom:8px}
+.install-app-box p{color:#c5d5ca;margin-bottom:16px}
+.install-app-btn{background:linear-gradient(135deg,#e1c27a,#b88b3e);color:#10251a;border:1px solid #f1d58e;border-radius:14px;padding:13px 30px;font:700 18px 'Hind Siliguri',sans-serif;cursor:pointer;min-height:52px}
+@media(max-width:600px){.install-app-section{padding:0 15px}.install-app-btn{width:100%}}
 </style>
 </head>
 <body>
@@ -117,9 +124,45 @@ nav{gap:15px}
 </section>
 </main>
 
+
+<section class="install-app-section" id="installAppSection">
+ <div class="install-app-box">
+  <h2>📲 আল-কুরআনুল কারীম অ্যাপ</h2>
+  <p>আপনার ফোনে ইনস্টল করুন এবং সহজে ইসলামিক সুবিধাগুলো ব্যবহার করুন।</p>
+  <button class="install-app-btn" id="installAppBtn">⬇️ অ্যাপ ইনস্টল করুন</button>
+ </div>
+</section>
 <footer>
 <p>© 2026 Al-Quranul Kareem | পবিত্র কুরআনের জন্য একটি উদ্যোগ</p>
 </footer>
 <a href="https://wa.me/8801577281143" target="_blank" rel="noopener" aria-label="WhatsApp Support" style="position:fixed;right:18px;bottom:100px;z-index:9999;width:50px;height:50px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px #0006"><img src="https://cdn.simpleicons.org/whatsapp/FFFFFF" alt="WhatsApp" style="width:28px;height:28px"></a>
+
+<script>
+let installPrompt=null;
+const installBtn=document.getElementById("installAppBtn");
+window.addEventListener("beforeinstallprompt",e=>{
+ e.preventDefault();
+ installPrompt=e;
+});
+if(installBtn){
+ installBtn.addEventListener("click",async()=>{
+  if(installPrompt){
+   installPrompt.prompt();
+   await installPrompt.userChoice;
+   installPrompt=null;
+  }else if(window.matchMedia("(display-mode: standalone)").matches){
+   alert("অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে।");
+  }else{
+   alert("Chrome-এর ⋮ মেনু খুলে Install app অথবা Add to Home screen চাপুন।");
+  }
+ });
+}
+window.addEventListener("appinstalled",()=>{
+ if(installBtn)installBtn.textContent="✓ অ্যাপ ইনস্টল হয়েছে";
+});
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
+}
+</script>
 </body>
 </html>
