@@ -697,11 +697,7 @@ nav{gap:15px}
    <button id="aiHomeMicBtn" class="ai-home-mic">🎙️ কথা বলুন</button>
    <div id="aiHomeLocation" hidden></div>
   </div>
-  <nav class="ai-home-nav">
-   <button class="active" id="aiHomeTab">⌂<small>Home</small></button>
-   <button id="aiOpenChat">▤<small>Chat</small></button>
-   <button id="aiMemoryTab">◉<small>Memory</small></button>
-  </nav>
+
  </section>
  <div id="aiConversationScreen">
  <div class="ai-header premium-header">
@@ -746,7 +742,12 @@ nav{gap:15px}
   <div id="aiMicStatus"></div>
  </div>
 </div>
-</div>
+<nav class="ai-home-nav">
+   <button class="active" id="aiHomeTab">⌂<small>Home</small></button>
+   <button id="aiOpenChat">▤<small>Chat</small></button>
+   <button id="aiMemoryTab">◉<small>Memory</small></button>
+  </nav>
+ </div>
 
 <script>
 (()=>{
@@ -924,12 +925,15 @@ document.getElementById("aiSaveSettings").onclick=()=>{
  function showAIHome(){
   home.style.display="flex";
   conversation.style.display="none";
+  document.querySelectorAll(".ai-home-nav button").forEach(b=>b.classList.remove("active"));
   document.getElementById("aiHomeTab").classList.add("active");
- }
- function showAIChat(){
+}
+function showAIChat(){
   home.style.display="none";
   conversation.style.display="flex";
- }
+  document.querySelectorAll(".ai-home-nav button").forEach(b=>b.classList.remove("active"));
+  document.getElementById("aiOpenChat").classList.add("active");
+}
  function updateAIHomeLocation(){
   try{
    if(localStorage.getItem("alquran_ai_location_enabled")==="true"){
