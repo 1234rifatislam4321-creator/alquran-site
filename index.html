@@ -99,6 +99,51 @@ nav{gap:15px}
  .hero-copy p{font-size:14px;line-height:1.6}
 }
 
+
+/* PREMIUM PWA INSTALL BANNER */
+#premiumInstallBanner{
+ position:fixed;top:10px;left:50%;transform:translateX(-50%);
+ width:calc(100% - 24px);max-width:440px;z-index:9997;
+ display:none;align-items:center;gap:12px;
+ padding:12px 42px 12px 12px;
+ border:1px solid #e8cb83;border-radius:18px;
+ background:linear-gradient(125deg,#174b35 0%,#09251a 65%,#061a14 100%);
+ box-shadow:0 8px 30px #000b,0 0 18px #e1c27a33;
+}
+#premiumInstallBanner:before{
+ content:"";position:absolute;inset:4px;border:1px solid #e1c27a33;
+ border-radius:14px;pointer-events:none;
+}
+#premiumInstallBanner .install-icon{
+ width:52px;height:52px;flex-shrink:0;border-radius:13px;
+ border:1px solid #e1c27a88;box-shadow:0 0 12px #e1c27a33;
+}
+#premiumInstallBanner .install-copy{min-width:0;flex:1}
+#premiumInstallBanner .install-title{
+ color:#f5d991;font-size:14px;font-weight:700;line-height:1.45;
+}
+#premiumInstallBanner .install-subtitle{
+ color:#d0dfd4;font-size:11px;line-height:1.5;margin-top:2px;
+}
+#premiumInstallButton{
+ margin-top:7px;padding:6px 15px;border:1px solid #ffe5a5;
+ border-radius:20px;background:linear-gradient(135deg,#f4d995,#c69a4d);
+ color:#17291d;font:700 13px 'Hind Siliguri',sans-serif;
+ box-shadow:0 3px 10px #0005;cursor:pointer;
+}
+#premiumInstallClose{
+ position:absolute;right:8px;top:7px;width:27px;height:27px;
+ border:1px solid #e1c27a77;border-radius:50%;
+ background:#061a14;color:#f4d995;font-size:19px;
+ line-height:20px;cursor:pointer;
+}
+@media(max-width:360px){
+ #premiumInstallBanner{gap:8px;padding-left:9px}
+ #premiumInstallBanner .install-icon{width:44px;height:44px}
+ #premiumInstallBanner .install-title{font-size:12px}
+ #premiumInstallBanner .install-subtitle{font-size:10px}
+}
+
 </style>
 </head>
 <body>
@@ -110,6 +155,17 @@ nav{gap:15px}
 <a href="#about">আমাদের সম্পর্কে</a>
 </nav>
 </header>
+
+<div id="premiumInstallBanner" role="region" aria-label="অ্যাপ ইনস্টল করুন">
+ <img class="install-icon" src="./icon-192.png" alt="আল-কুরআন অ্যাপ">
+ <div class="install-copy">
+  <div class="install-title">আল-কুরআনুল কারীম ইনস্টল করুন</div>
+  <div class="install-subtitle">কুরআন থাকুক আপনার হাতের মুঠোয়</div>
+  <button id="premiumInstallButton" type="button">⬇ অ্যাপ ইনস্টল করুন</button>
+ </div>
+ <button id="premiumInstallClose" type="button" aria-label="বন্ধ করুন">×</button>
+</div>
+
 
 <section class="hero-slider" id="home">
  <div class="hero-slide active">
@@ -698,6 +754,60 @@ if("serviceWorker" in navigator){
  slider.addEventListener("mouseenter",()=>clearInterval(timer));
  slider.addEventListener("mouseleave",start);
  start();
+})();
+</script>
+
+
+<script>
+(()=>{
+ const banner=document.getElementById("premiumInstallBanner");
+ const installButton=document.getElementById("premiumInstallButton");
+ const closeButton=document.getElementById("premiumInstallClose");
+ if(!banner||!installButton||!closeButton)return;
+
+ const isInstalled=()=>{
+  return window.matchMedia("(display-mode: standalone)").matches ||
+         window.navigator.standalone===true;
+ };
+
+ if(isInstalled())return;
+
+ let installPrompt=null;
+
+ window.addEventListener("beforeinstallprompt",event=>{
+  if(isInstalled())return;
+  event.preventDefault();
+  installPrompt=event;
+  banner.style.display="flex";
+ });
+
+ closeButton.addEventListener("click",()=>{
+  banner.style.display="none";
+ });
+
+ installButton.addEventListener("click",async()=>{
+  if(!installPrompt)return;
+
+  const promptEvent=installPrompt;
+  installPrompt=null;
+  installButton.disabled=true;
+  installButton.textContent="অপেক্ষা করুন...";
+
+  try{
+   await promptEvent.prompt();
+   await promptEvent.userChoice;
+   banner.style.display="none";
+  }catch(error){
+   banner.style.display="none";
+  }finally{
+   installButton.disabled=false;
+  }
+ });
+
+ window.addEventListener("appinstalled",()=>{
+  banner.style.display="none";
+  installPrompt=null;
+ });
 })();
 </script>
 
