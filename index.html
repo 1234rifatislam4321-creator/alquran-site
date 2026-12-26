@@ -502,10 +502,11 @@ nav{gap:15px}
 .ai-home-content{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:15px;gap:13px}
 .ai-home-content h2{color:#f2d27b;margin:5px 0 0;font-size:23px}
 .ai-home-content p{color:#c5d9cf;margin:0}
-.ai-home-orb{width:190px;height:190px;position:relative;display:grid;place-items:center;margin-bottom:12px}
+.ai-home-orb{width:290px;height:290px;max-width:90vw;position:relative;display:grid;place-items:center;margin-bottom:12px}
 .ai-home-ring{position:absolute;inset:5px;border:2px solid #d4ae5388;border-radius:50%;box-shadow:0 0 22px #d4ae5344;animation:orbSpin 9s linear infinite}
 .ai-home-ring.inner{inset:22px;border-color:#55e5c5aa;animation-duration:6s;animation-direction:reverse}
-.ai-home-quran{width:105px;height:105px;border:2px solid #e5c56c;border-radius:30px;background:radial-gradient(circle at 35% 25%,#248c62,#063c30 75%);display:grid;place-items:center;color:#f7dc91;font-size:65px;box-shadow:0 0 35px #36d6a088;animation:orbPulse 3s ease-in-out infinite}
+.ai-home-quran{position:relative;z-index:2;width:230px;height:250px;display:grid;place-items:center;filter:drop-shadow(0 0 22px #d4ae5388)}
+.ai-home-quran .quran-scene{margin:0;transform:scale(.96)}
 .ai-home-status{padding:8px 17px;border:1px solid #55c99a66;border-radius:22px;color:#8de3b9;font-size:13px}
 .ai-home-status span{display:inline-block;width:8px;height:8px;border-radius:50%;background:#55d99a;margin-right:6px}
 #aiHomeLocation{color:#d8c98f;font-size:13px;max-width:90%;text-align:center}
@@ -517,9 +518,11 @@ nav{gap:15px}
 .ai-home-mic{padding:14px 30px;border:1px solid #e5c56c;border-radius:30px;background:linear-gradient(135deg,#d4ae53,#94702d);color:#10251b;font-size:16px;font-weight:700;box-shadow:0 5px 22px #d4ae5355;cursor:pointer}
 .ai-home-mic:active{transform:scale(.96)}
 #aiHomeScreen.listening .ai-home-ring{animation-duration:1.5s;border-color:#65eaff;box-shadow:0 0 30px #65eaff99}
-#aiHomeScreen.listening .ai-home-quran{animation:orbPulse .8s ease-in-out infinite;box-shadow:0 0 45px #65eaff}
+#aiHomeScreen.listening .ai-home-quran{filter:drop-shadow(0 0 30px #65eaff)}
+#aiHomeScreen.listening .quran-assembly{animation-duration:2s,.8s}
 #aiHomeScreen.speaking .ai-home-ring{animation-duration:2s;border-color:#f2d27b;box-shadow:0 0 32px #f2d27b99}
-#aiHomeScreen.speaking .ai-home-quran{animation:orbPulse 1s ease-in-out infinite;box-shadow:0 0 50px #d4ae53}
+#aiHomeScreen.speaking .ai-home-quran{filter:drop-shadow(0 0 35px #f2d27b)}
+#aiHomeScreen.speaking .quran-assembly{animation-duration:2.5s,1.2s}
 #aiConversationScreen{display:none;flex:1;min-height:0;flex-direction:column}
 #aiHomeMenu{top:65px;left:12px}
 
@@ -614,7 +617,27 @@ nav{gap:15px}
    <div class="ai-home-orb">
     <div class="ai-home-ring"></div>
     <div class="ai-home-ring inner"></div>
-    <div class="ai-home-quran">۞</div>
+    <div class="ai-home-quran">
+     <div class="quran-scene">
+      <div class="quran-assembly">
+       <div class="quran-rehal">
+        <div class="rehal-left"></div>
+        <div class="rehal-right"></div>
+       </div>
+       <div class="quran-book">
+        <div class="quran-spine"></div>
+        <div class="quran-cover">
+         <div class="cover-border">
+          <span class="cover-top">۞</span>
+          <strong>القرآن الكريم</strong>
+          <span class="cover-bottom">ٱلْقُرْآنُ الْكَرِيمُ</span>
+          <span class="cover-flower">۞</span>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
    </div>
    <h2 id="aiHomeGreeting">আসসালামু আলাইকুম!</h2>
    <p>আপনার ইসলামিক AI সহকারী প্রস্তুত</p>
