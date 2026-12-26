@@ -281,6 +281,8 @@ nav{gap:15px}
  box-shadow:inset 0 1px 5px #ffffff18,0 4px 12px #0005;
 }
 .ai-tool:active{transform:scale(.95);box-shadow:0 0 15px #d4ae5388}
+
+.ai-premium-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:3;padding:9px 12px;border:1px solid #b78aff;border-radius:22px;background:linear-gradient(120deg,#283e83,#743e9b);color:#fff;font-size:12px;font-weight:700;box-shadow:0 0 15px #9b65ff77}
 </style>
 </head>
 <body>
@@ -873,7 +875,7 @@ nav{gap:15px}
     <strong>আল-কুরআন</strong>
     <small>AI ইসলামিক সহকারী</small>
    </div>
-
+   <button id="aiPremiumBtn" class="ai-premium-btn">✦ Premium</button>
   </header>
   <div id="aiHomeMenu" class="premium-menu">
    <button id="aiHomeSettingsBtn">⚙️ API Key, নাম ও লোকেশন</button>
@@ -1315,6 +1317,7 @@ function showAIChat(){
   }catch(e){}
   homeLocation.textContent="📍 লোকেশন সেট করা হয়নি";
  }
+ document.getElementById("aiPremiumBtn").onclick=()=>alert("Premium অপশন শীঘ্রই যোগ করা হবে।");
  document.getElementById("aiHomeMenuBtn").onclick=()=>{
   document.getElementById("aiHomeMenu").classList.toggle("open");
  };
