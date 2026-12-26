@@ -996,20 +996,7 @@ nav{gap:15px}
  let chatHistory=[];
  let busy=false;
 
- powerButton.onclick=()=>{
-  aiEnabled=!aiEnabled;
-  powerButton.classList.toggle("off",!aiEnabled);
-  powerButton.textContent=aiEnabled?"⏻ AI চালু":"⏻ AI বন্ধ";
-  input.disabled=!aiEnabled;
-  document.getElementById("aiSend").disabled=!aiEnabled;
-  if(!aiEnabled){
-   if("speechSynthesis" in window)speechSynthesis.cancel();
-   if(recognition)recognition.stop();
-   micStatus.textContent="AI বন্ধ আছে";
-  }else{
-   micStatus.textContent="AI আবার চালু হয়েছে";
-  }
- };
+
 
  document.getElementById("aiImageBtn").onclick=()=>{
   if(aiEnabled)imageInput.click();
