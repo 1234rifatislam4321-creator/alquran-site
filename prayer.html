@@ -276,9 +276,25 @@ function renderDateCards(d){
  shownDateKey=key;
 
  const options={timeZone:"Asia/Dhaka"};
- $("banglaDate").textContent=new Intl.DateTimeFormat(
-  "bn-BD-u-ca-beng-nu-beng",{...options,weekday:"long",day:"numeric",month:"long",year:"numeric"}
- ).format(d);
+ {
+  const parts=new Intl.DateTimeFormat("en-GB",{
+   timeZone:"Asia/Dhaka",year:"numeric",month:"numeric",day:"numeric"
+  }).formatToParts(d);
+  const get=k=>Number(parts.find(x=>x.type===k).value);
+  const y=get("year"),m=get("month"),day=get("day");
+  const startYear=(m>4||(m===4&&day>=14))?y:y-1;
+  const endYear=startYear+1;
+  const leap=endYear%4===0&&(endYear%100!==0||endYear%400===0);
+  const months=["বৈশাখ","জ্যৈষ্ঠ","আষাঢ়","শ্রাবণ","ভাদ্র","আশ্বিন","কার্তিক","অগ্রহায়ণ","পৌষ","মাঘ","ফাল্গুন","চৈত্র"];
+  const lengths=[31,31,31,31,31,30,30,30,30,30,leap?30:29,30];
+  let offset=Math.round((Date.UTC(y,m-1,day)-Date.UTC(startYear,3,14))/86400000);
+  let mi=0;
+  while(mi<11&&offset>=lengths[mi])offset-=lengths[mi++];
+  const weekdays=["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
+  const bn=n=>String(n).replace(/\d/g,c=>"০১২৩৪৫৬৭৮৯"[Number(c)]);
+  const weekday=new Date(Date.UTC(y,m-1,day)).getUTCDay();
+  $("banglaDate").textContent=`${weekdays[weekday]}, ${bn(offset+1)} ${months[mi]}, ${bn(startYear-593)} বঙ্গাব্দ`;
+}
 
  $("englishDate").textContent=new Intl.DateTimeFormat(
   "en-GB",{...options,weekday:"short",day:"numeric",month:"short",year:"numeric"}
