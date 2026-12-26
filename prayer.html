@@ -28,6 +28,20 @@ h2{text-align:center;color:#ffe49a}
 #settingsPanel button{padding:11px;border:0;border-radius:9px;background:#075332;color:white;font-weight:bold;margin:4px}
 a{display:block;text-align:center;color:#ffe49a;margin:18px}
 @media(max-width:420px){.grid{gap:7px}.item{padding:10px 2px}.time{font-size:15px}}
+
+/* PREMIUM GLOBAL BACK BUTTON */
+body{padding-top:64px!important}
+.global-back{
+ position:fixed;top:12px;left:14px;z-index:99999;
+ width:46px;height:46px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(145deg,#ffe8a6,#c49a43 55%,#8e6826);
+ border:1px solid #fff0bd;
+ box-shadow:0 4px 16px #0008,0 0 12px #d9b86c55;
+ color:#173326;cursor:pointer;
+}
+.global-back svg{width:23px;height:23px}
+
 </style>
 </head>
 <body>
@@ -64,7 +78,7 @@ a{display:block;text-align:center;color:#ffe49a;margin:18px}
 </div>
 <div id="status">সময়সূচি আনা হচ্ছে...</div>
 </section>
-<a href="index.html">← মূল পাতায় ফিরে যান</a>
+
 </main>
 <script>
 const GEO="https://bdapis.com/api/v1.2";
@@ -234,5 +248,48 @@ update();
 setInterval(tick,1000);
 setInterval(()=>{loaded="";update();},6*60*60*1000);
 </script>
+
+<script>
+(()=>{
+ const b=document.createElement('button');
+ b.className='global-back';
+ b.type='button';
+ b.setAttribute('aria-label','আগের পেজে ফিরে যান');
+ b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+
+ b.addEventListener('click',()=>{
+  const page=location.pathname.toLowerCase();
+
+  if(page.endsWith('quran.html')){
+   const reader=document.getElementById('reader');
+   if(reader && getComputedStyle(reader).display!=='none'){
+    reader.style.display='none';
+    document.getElementById('listing').style.display='block';
+    window.scrollTo(0,0);
+    return;
+   }
+  }
+
+  if(page.endsWith('audio.html')){
+   const player=document.getElementById('player');
+   const reciter=document.getElementById('reciterPage');
+
+   if(player && getComputedStyle(player).display!=='none'){
+    showReciters();
+    return;
+   }
+   if(reciter && !reciter.classList.contains('hidden')){
+    showSurahs();
+    return;
+   }
+  }
+
+  if(history.length>1) history.back();
+ });
+
+ document.body.prepend(b);
+})();
+</script>
+
 </body>
 </html>

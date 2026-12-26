@@ -39,7 +39,6 @@ main{max-width:900px;margin:auto;padding:18px 13px 45px}
 .reciter .small{margin-top:5px}
 .tag{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:20px;background:#e8c87520;color:#f2d994;font-size:11px}
 button{font-family:inherit}
-.backbtn{border:1px solid var(--gold);border-radius:10px;background:#d9b86c;color:#14251b;padding:9px 15px;font-weight:bold;cursor:pointer}
 #player{display:none}
 #player h2{text-align:center;color:var(--gold);margin:15px 0 5px}
 .player-art{width:145px;height:145px;margin:20px auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#e8d49a,#a47b35 60%,#173d2b 62%);border:4px solid #e8c875;box-shadow:0 0 0 10px #e8c87518,0 12px 35px #0007;font:54px Amiri;color:#173323}
@@ -74,11 +73,25 @@ audio{width:100%;margin-top:15px;accent-color:#d9b86c}
  box-shadow:0 14px 30px #0007,0 0 18px #e8c87530;
 }
 
+
+/* PREMIUM GLOBAL BACK BUTTON */
+body{padding-top:64px!important}
+.global-back{
+ position:fixed;top:12px;left:14px;z-index:99999;
+ width:46px;height:46px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(145deg,#ffe8a6,#c49a43 55%,#8e6826);
+ border:1px solid #fff0bd;
+ box-shadow:0 4px 16px #0008,0 0 12px #d9b86c55;
+ color:#173326;cursor:pointer;
+}
+.global-back svg{width:23px;height:23px}
+
 </style>
 </head>
 <body>
 <header>
-<a href="index.html">← হোমপেজে ফিরুন</a>
+
 <h2>۞ পবিত্র কুরআনের অডিও তিলাওয়াত ۞</h2>
 <p>শুনুন পবিত্র কুরআনের হৃদয়ছোঁয়া তিলাওয়াত</p>
 </header>
@@ -89,14 +102,14 @@ audio{width:100%;margin-top:15px;accent-color:#d9b86c}
 </section>
 
 <section id="reciterPage" class="hidden">
-<button class="backbtn" onclick="showSurahs()">← সূরার তালিকা</button>
+
 <h3 class="heading" id="selectedSurah"></h3>
 <p class="small">আপনাদের কারী এবং হাফেজ নির্বাচন করুন</p>
 <div class="panel"><div id="reciters"></div></div>
 </section>
 
 <section id="player" class="panel">
-<button class="backbtn" onclick="showReciters()">← কারীদের তালিকা</button>
+
 <div class="player-art" id="playerAvatar">۞</div>
 <h2 id="playerSurah"></h2>
 <p class="small" id="playerReciter"></p>
@@ -228,5 +241,48 @@ audio.addEventListener('play',()=>{document.getElementById('playBtn').textConten
 audio.addEventListener('pause',()=>{document.getElementById('playBtn').textContent='▶ চালু';document.getElementById('playerAvatar').classList.remove('spinning')});
 loadSurahs();
 </script>
+
+<script>
+(()=>{
+ const b=document.createElement('button');
+ b.className='global-back';
+ b.type='button';
+ b.setAttribute('aria-label','আগের পেজে ফিরে যান');
+ b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+
+ b.addEventListener('click',()=>{
+  const page=location.pathname.toLowerCase();
+
+  if(page.endsWith('quran.html')){
+   const reader=document.getElementById('reader');
+   if(reader && getComputedStyle(reader).display!=='none'){
+    reader.style.display='none';
+    document.getElementById('listing').style.display='block';
+    window.scrollTo(0,0);
+    return;
+   }
+  }
+
+  if(page.endsWith('audio.html')){
+   const player=document.getElementById('player');
+   const reciter=document.getElementById('reciterPage');
+
+   if(player && getComputedStyle(player).display!=='none'){
+    showReciters();
+    return;
+   }
+   if(reciter && !reciter.classList.contains('hidden')){
+    showSurahs();
+    return;
+   }
+  }
+
+  if(history.length>1) history.back();
+ });
+
+ document.body.prepend(b);
+})();
+</script>
+
 </body>
 </html>

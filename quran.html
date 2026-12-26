@@ -29,11 +29,25 @@ button{padding:10px 16px;border:1px solid #d9b86c;border-radius:9px;background:#
 #reader{display:none}
 #message{text-align:center;color:#d9b86c;padding:20px}
 .hidden{display:none}
+
+/* PREMIUM GLOBAL BACK BUTTON */
+body{padding-top:64px!important}
+.global-back{
+ position:fixed;top:12px;left:14px;z-index:99999;
+ width:46px;height:46px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(145deg,#ffe8a6,#c49a43 55%,#8e6826);
+ border:1px solid #fff0bd;
+ box-shadow:0 4px 16px #0008,0 0 12px #d9b86c55;
+ color:#173326;cursor:pointer;
+}
+.global-back svg{width:23px;height:23px}
+
 </style>
 </head>
 <body>
 <header>
-<a href="index.html">← মূল পেজে ফিরে যান</a>
+
 <h1>الْقُرْآنُ الْكَرِيمُ</h1>
 <div>পবিত্র আল-কুরআন পাঠ</div>
 </header>
@@ -51,7 +65,7 @@ button{padding:10px 16px;border:1px solid #d9b86c;border-radius:9px;background:#
 
 <section id="reader">
 <div class="panel">
-<button id="back">← সূরার তালিকায় ফিরুন</button>
+
 <h2 id="surahTitle"></h2>
 <p id="surahInfo" style="text-align:center;color:#c3d1c8"></p>
 </div>
@@ -197,13 +211,51 @@ async function loadSurah(number){
  });
 }
 
-document.getElementById('back').addEventListener('click',()=>{
- document.getElementById('reader').style.display='none';
- document.getElementById('listing').style.display='block';
- window.scrollTo(0,0);
-});
 
 loadSurahs();
 </script>
+
+<script>
+(()=>{
+ const b=document.createElement('button');
+ b.className='global-back';
+ b.type='button';
+ b.setAttribute('aria-label','আগের পেজে ফিরে যান');
+ b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+
+ b.addEventListener('click',()=>{
+  const page=location.pathname.toLowerCase();
+
+  if(page.endsWith('quran.html')){
+   const reader=document.getElementById('reader');
+   if(reader && getComputedStyle(reader).display!=='none'){
+    reader.style.display='none';
+    document.getElementById('listing').style.display='block';
+    window.scrollTo(0,0);
+    return;
+   }
+  }
+
+  if(page.endsWith('audio.html')){
+   const player=document.getElementById('player');
+   const reciter=document.getElementById('reciterPage');
+
+   if(player && getComputedStyle(player).display!=='none'){
+    showReciters();
+    return;
+   }
+   if(reciter && !reciter.classList.contains('hidden')){
+    showSurahs();
+    return;
+   }
+  }
+
+  if(history.length>1) history.back();
+ });
+
+ document.body.prepend(b);
+})();
+</script>
+
 </body>
 </html>
