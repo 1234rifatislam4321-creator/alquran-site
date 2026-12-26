@@ -654,6 +654,15 @@ nav{gap:15px}
   </header>
   <div id="aiHomeMenu" class="premium-menu">
    <button id="aiHomeSettingsBtn">⚙️ API Key, নাম ও লোকেশন</button>
+   <div id="aiSettingsPanel" style="display:none;padding:12px;min-width:260px">
+    <label>আপনার নাম</label>
+    <input id="aiUserName" type="text" placeholder="আপনার নাম">
+    <label>Gemini API Key</label>
+    <input id="aiApiKey" type="password" placeholder="API Key দিন">
+    <label><input id="aiLocationEnabled" type="checkbox"> বর্তমান লোকেশন চালু</label>
+    <div id="aiLocationStatus">লোকেশন বন্ধ আছে।</div>
+    <button id="aiSaveSettings">সেটিংস সংরক্ষণ</button>
+   </div>
    <button id="aiHomeExitBtn">← মূল ওয়েবসাইট</button>
   </div>
   <div class="ai-home-content">
@@ -701,29 +710,7 @@ nav{gap:15px}
    <strong>আল-কুরআন</strong>
    <small>AI ইসলামিক সহকারী</small>
   </div>
-  <button class="premium-icon" onclick="alert('নোটিফিকেশন শিগগিরই আসছে')">♧</button>
  </div>
- <div id="aiMenu" class="premium-menu">
-  <button id="aiSettings">⚙️ সেটিংস</button>
-  <button id="aiClose">← ফিরে যান</button>
- </div>
- <div id="aiSettingsPanel" style="display:none;padding:18px;background:#102a20;border-bottom:1px solid #c6a653">
-  <h3 style="color:#f2d27b;margin-top:0">AI সেটিংস</h3>
-  <label>আপনার নাম</label>
-  <input id="aiUserName" placeholder="আপনার নাম লিখুন" style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 14px;border-radius:10px;background:#061a14;color:white;border:1px solid #638c75">
-  <label>Gemini API Key</label>
-  <input id="aiApiKey" type="password" placeholder="API Key লিখুন" style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 14px;border-radius:10px;background:#061a14;color:white;border:1px solid #638c75">
-  <div style="margin:8px 0 15px;padding:13px;border:1px solid #638c75;border-radius:12px;background:#0a2118">
-   <label style="display:flex;align-items:center;gap:10px;color:#f2d27b">
-    <input id="aiLocationEnabled" type="checkbox" style="width:19px;height:19px;accent-color:#d4ae53">
-    <strong>📍 লোকেশন চালু করুন</strong>
-   </label>
-   <div id="aiLocationStatus" style="font-size:13px;color:#c5d8ca;margin-top:9px">লোকেশন বন্ধ আছে।</div>
-  </div>
-  <button id="aiSaveSettings" style="padding:11px 20px;border:0;border-radius:20px;background:#d4ae53;color:#10251b">সেভ করুন</button>
-  <p style="font-size:12px;color:#b8c9bd">API Key আপাতত এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে। এটি নিরাপদ সার্ভার সংরক্ষণ নয়।</p>
- </div>
-
  <div id="aiMessages">
   <div class="ai-welcome premium-welcome">
    <div class="quran-scene">
@@ -754,10 +741,6 @@ nav{gap:15px}
   <div class="ai-input-row">
    <input id="aiMessage" placeholder="আপনার প্রশ্ন লিখুন..." autocomplete="off">
    <button class="ai-send" id="aiSend">➤</button>
-  </div>
-  <div class="ai-tools">
-   <button class="ai-tool" id="aiImageBtn">🖼️ ছবি পাঠান</button>
-   <button class="ai-tool" id="aiMicBtn">🎙️ ভয়েস</button>
   </div>
   <input type="file" id="aiImageInput" accept="image/*">
   <div id="aiMicStatus"></div>
@@ -931,11 +914,7 @@ nav{gap:15px}
    showSavedPrayerPlace();
   }
  };
-
- document.getElementById("aiSettings").onclick=()=>{
-  settings.style.display=settings.style.display==="none"?"block":"none";
- };
- document.getElementById("aiSaveSettings").onclick=()=>{
+document.getElementById("aiSaveSettings").onclick=()=>{
   localStorage.setItem("alquran_ai_name",nameInput.value.trim());
   localStorage.setItem("alquran_ai_key",keyInput.value.trim());
   alert("সেটিংস সংরক্ষণ হয়েছে।");
@@ -989,18 +968,11 @@ nav{gap:15px}
   showAIHome();
   updateAIHomeLocation();
  };
- document.getElementById("aiClose").onclick=()=>{
-  page.classList.remove("active");
- };
-
- let chatHistory=[];
+let chatHistory=[];
  let busy=false;
 
 
 
- document.getElementById("aiImageBtn").onclick=()=>{
-  if(aiEnabled)imageInput.click();
- };
 
  imageInput.onchange=()=>{
   const file=imageInput.files[0];
@@ -1083,7 +1055,6 @@ nav{gap:15px}
    document.getElementById("aiHomeStatus").textContent="মাইক চালু করা যায়নি";
   }
  }
- document.getElementById("aiMicBtn").onclick=startVoiceListening;
  document.getElementById("aiHomeMicBtn").onclick=startVoiceListening;
 
  async function sendMessage(){
