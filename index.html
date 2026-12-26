@@ -496,6 +496,33 @@ nav{gap:15px}
 
 
 <style>
+
+#aiHomeScreen{display:flex;flex-direction:column;flex:1;min-height:0;background:radial-gradient(ellipse at 50% 40%,#164a37,#071b15 70%,#04110d)}
+.ai-home-header{height:66px;flex-shrink:0;display:flex;align-items:center;gap:12px;padding:8px 13px;background:#09271fdd;border-bottom:1px solid #c6a65355}
+.ai-home-content{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:15px;gap:13px}
+.ai-home-content h2{color:#f2d27b;margin:5px 0 0;font-size:23px}
+.ai-home-content p{color:#c5d9cf;margin:0}
+.ai-home-orb{width:190px;height:190px;position:relative;display:grid;place-items:center;margin-bottom:12px}
+.ai-home-ring{position:absolute;inset:5px;border:2px solid #d4ae5388;border-radius:50%;box-shadow:0 0 22px #d4ae5344;animation:orbSpin 9s linear infinite}
+.ai-home-ring.inner{inset:22px;border-color:#55e5c5aa;animation-duration:6s;animation-direction:reverse}
+.ai-home-quran{width:105px;height:105px;border:2px solid #e5c56c;border-radius:30px;background:radial-gradient(circle at 35% 25%,#248c62,#063c30 75%);display:grid;place-items:center;color:#f7dc91;font-size:65px;box-shadow:0 0 35px #36d6a088;animation:orbPulse 3s ease-in-out infinite}
+.ai-home-status{padding:8px 17px;border:1px solid #55c99a66;border-radius:22px;color:#8de3b9;font-size:13px}
+.ai-home-status span{display:inline-block;width:8px;height:8px;border-radius:50%;background:#55d99a;margin-right:6px}
+#aiHomeLocation{color:#d8c98f;font-size:13px;max-width:90%;text-align:center}
+.ai-home-nav{height:68px;flex-shrink:0;display:flex;justify-content:space-around;align-items:center;background:#09271f;border-top:1px solid #c6a65366;padding-bottom:env(safe-area-inset-bottom)}
+.ai-home-nav button{flex:1;height:100%;border:0;background:transparent;color:#a9c7b5;font-size:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.ai-home-nav button.active{color:#f2d27b}
+.ai-home-nav small{font-size:11px}
+
+.ai-home-mic{padding:14px 30px;border:1px solid #e5c56c;border-radius:30px;background:linear-gradient(135deg,#d4ae53,#94702d);color:#10251b;font-size:16px;font-weight:700;box-shadow:0 5px 22px #d4ae5355;cursor:pointer}
+.ai-home-mic:active{transform:scale(.96)}
+#aiHomeScreen.listening .ai-home-ring{animation-duration:1.5s;border-color:#65eaff;box-shadow:0 0 30px #65eaff99}
+#aiHomeScreen.listening .ai-home-quran{animation:orbPulse .8s ease-in-out infinite;box-shadow:0 0 45px #65eaff}
+#aiHomeScreen.speaking .ai-home-ring{animation-duration:2s;border-color:#f2d27b;box-shadow:0 0 32px #f2d27b99}
+#aiHomeScreen.speaking .ai-home-quran{animation:orbPulse 1s ease-in-out infinite;box-shadow:0 0 50px #d4ae53}
+#aiConversationScreen{display:none;flex:1;min-height:0;flex-direction:column}
+#aiHomeMenu{top:65px;left:12px}
+
 #aiChatPage{
  position:fixed;inset:0;z-index:99990;
  background:#061a14;color:#fff;
@@ -570,7 +597,40 @@ nav{gap:15px}
 </style>
 
 <div id="aiChatPage">
+ <section id="aiHomeScreen">
+  <header class="ai-home-header">
+   <button id="aiHomeMenuBtn" class="premium-icon">⋮</button>
+   <div class="premium-title">
+    <strong>আল-কুরআন</strong>
+    <small>AI ইসলামিক সহকারী</small>
+   </div>
+   <button class="premium-icon" onclick="alert('নোটিফিকেশন শিগগিরই আসছে')">♧</button>
+  </header>
+  <div id="aiHomeMenu" class="premium-menu">
+   <button id="aiHomeSettingsBtn">⚙️ সেটিংস</button>
+   <button id="aiHomeExitBtn">← মূল ওয়েবসাইট</button>
+  </div>
+  <div class="ai-home-content">
+   <div class="ai-home-orb">
+    <div class="ai-home-ring"></div>
+    <div class="ai-home-ring inner"></div>
+    <div class="ai-home-quran">۞</div>
+   </div>
+   <h2 id="aiHomeGreeting">আসসালামু আলাইকুম!</h2>
+   <p>আপনার ইসলামিক AI সহকারী প্রস্তুত</p>
+   <div class="ai-home-status" id="aiHomeStatus"><span></span> AI সহকারী প্রস্তুত</div>
+   <button id="aiHomeMicBtn" class="ai-home-mic">🎙️ কথা বলুন</button>
+   <div id="aiHomeLocation">📍 লোকেশন লোড হচ্ছে...</div>
+  </div>
+  <nav class="ai-home-nav">
+   <button class="active" id="aiHomeTab">⌂<small>Home</small></button>
+   <button id="aiOpenChat">▤<small>Chat</small></button>
+   <button id="aiMemoryTab">◉<small>Memory</small></button>
+  </nav>
+ </section>
+ <div id="aiConversationScreen">
  <div class="ai-header premium-header">
+  <button id="aiBackHome" class="premium-icon">←</button>
   <button class="premium-icon" onclick="document.getElementById('aiMenu').classList.toggle('open')">⋮</button>
   <div class="ai-headtext premium-title">
    <strong>আল-কুরআন</strong>
@@ -640,10 +700,14 @@ nav{gap:15px}
   <div id="aiMicStatus"></div>
  </div>
 </div>
+</div>
 
 <script>
 (()=>{
  const page=document.getElementById("aiChatPage");
+ const home=document.getElementById("aiHomeScreen");
+ const conversation=document.getElementById("aiConversationScreen");
+ const homeLocation=document.getElementById("aiHomeLocation");
  const messages=document.getElementById("aiMessages");
  const input=document.getElementById("aiMessage");
  const settings=document.getElementById("aiSettingsPanel");
@@ -657,6 +721,61 @@ nav{gap:15px}
  let aiEnabled=true;
  let pendingImage=null;
  let recognition=null;
+ let flashlightStream=null;
+
+ async function setPhoneFlashlight(enabled){
+  if(!navigator.mediaDevices?.getUserMedia){
+   throw new Error("ব্রাউজারে ক্যামেরা সুবিধা নেই");
+  }
+  if(!enabled && !flashlightStream)return true;
+
+  if(!flashlightStream){
+   flashlightStream=await navigator.mediaDevices.getUserMedia({
+    video:{facingMode:{ideal:"environment"}}
+   });
+  }
+
+  const track=flashlightStream.getVideoTracks()[0];
+  if(!track)throw new Error("ক্যামেরা পাওয়া যায়নি");
+
+  const caps=track.getCapabilities?.();
+  if(caps && caps.torch===false){
+   flashlightStream.getTracks().forEach(t=>t.stop());
+   flashlightStream=null;
+   throw new Error("ফোনে Torch সাপোর্ট নেই");
+  }
+
+  await track.applyConstraints({
+   advanced:[{torch:enabled}]
+  });
+
+  if(!enabled){
+   flashlightStream.getTracks().forEach(t=>t.stop());
+   flashlightStream=null;
+  }
+  return true;
+ }
+
+ async function handleFlashlightCommand(text){
+  const t=text.toLowerCase().replace(/[।,.!?]/g," ").trim();
+  const light=/(লাইট|আলো|ফ্ল্যাশলাইট|টর্চ)/.test(t);
+  const on=light && /(অন|চালু|জ্বালাও|জ্বালিয়ে|জ্বালিয়ে)/.test(t);
+  const off=light && /(অফ|বন্ধ|নিভাও|নিভিয়ে|নিভিয়ে)/.test(t);
+
+  if(!on && !off)return false;
+
+  try{
+   await setPhoneFlashlight(on);
+   const message=on?"ফ্ল্যাশলাইট চালু হয়েছে।":"ফ্ল্যাশলাইট বন্ধ হয়েছে।";
+   document.getElementById("aiHomeStatus").textContent=message;
+   speakAI(message);
+  }catch(error){
+   const message="দুঃখিত, ফোনের ব্রাউজার থেকে ফ্ল্যাশলাইট নিয়ন্ত্রণ করা যাচ্ছে না।";
+   document.getElementById("aiHomeStatus").textContent=message;
+   speakAI(message);
+  }
+  return true;
+ }
 
  nameInput.value=localStorage.getItem("alquran_ai_name")||"";
  keyInput.value=localStorage.getItem("alquran_ai_key")||"";
@@ -752,8 +871,53 @@ nav{gap:15px}
   settings.style.display="none";
  };
 
+ function showAIHome(){
+  home.style.display="flex";
+  conversation.style.display="none";
+  document.getElementById("aiHomeTab").classList.add("active");
+ }
+ function showAIChat(){
+  home.style.display="none";
+  conversation.style.display="flex";
+ }
+ function updateAIHomeLocation(){
+  try{
+   if(localStorage.getItem("alquran_ai_location_enabled")==="true"){
+    const label=localStorage.getItem("alquran_ai_location_label");
+    if(label){homeLocation.textContent="📍 "+label;return;}
+   }
+   const p=JSON.parse(localStorage.getItem("prayerPlace"));
+   if(p){homeLocation.textContent="📍 "+[p.upazila,p.district,p.division].filter(Boolean).join(", ");return;}
+  }catch(e){}
+  homeLocation.textContent="📍 লোকেশন সেট করা হয়নি";
+ }
+ document.getElementById("aiHomeMenuBtn").onclick=()=>{
+  document.getElementById("aiHomeMenu").classList.toggle("open");
+ };
+ document.getElementById("aiHomeSettingsBtn").onclick=()=>{
+  document.getElementById("aiHomeMenu").classList.remove("open");
+  settings.style.display=settings.style.display==="block"?"none":"block";
+ };
+ document.getElementById("aiHomeExitBtn").onclick=()=>{
+  page.classList.remove("active");
+ };
+ document.getElementById("aiOpenChat").onclick=showAIChat;
+ document.getElementById("aiBackHome").onclick=()=>{
+  showAIHome();
+  updateAIHomeLocation();
+ };
+ document.getElementById("aiHomeTab").onclick=()=>{
+  showAIHome();
+  updateAIHomeLocation();
+ };
+ document.getElementById("aiMemoryTab").onclick=()=>{
+  alert("মেমোরি ফিচার পরের ধাপে যোগ হবে।");
+ };
+
  document.getElementById("aiAssistantButton").onclick=()=>{
   page.classList.add("active");
+  showAIHome();
+  updateAIHomeLocation();
  };
  document.getElementById("aiClose").onclick=()=>{
   page.classList.remove("active");
@@ -805,16 +969,20 @@ nav{gap:15px}
   reader.readAsDataURL(file);
  };
 
- document.getElementById("aiMicBtn").onclick=()=>{
+
+ function startVoiceListening(){
   if(!aiEnabled)return;
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SpeechRecognition){
    micStatus.textContent="এই ব্রাউজারে ভয়েস সুবিধা নেই।";
+   document.getElementById("aiHomeStatus").textContent="ভয়েস সুবিধা পাওয়া যায়নি";
    return;
   }
   if(recognition){
    recognition.stop();
    recognition=null;
+   home.classList.remove("listening");
+   document.getElementById("aiHomeStatus").textContent="AI সহকারী প্রস্তুত";
    micStatus.textContent="";
    return;
   }
@@ -822,22 +990,44 @@ nav{gap:15px}
   recognition.lang="bn-BD";
   recognition.continuous=false;
   recognition.interimResults=false;
+  home.classList.remove("speaking");
+  home.classList.add("listening");
+  document.getElementById("aiHomeStatus").textContent="🎙️ শুনছি... কথা বলুন";
   micStatus.textContent="🎙 শুনছি... এখন কথা বলুন";
-  recognition.onresult=(event)=>{
-   input.value=event.results[0][0].transcript;
-   micStatus.textContent="আপনার কথা পাওয়া গেছে। পাঠানো হচ্ছে...";
+  recognition.onresult=async(event)=>{
+   const spoken=event.results[0][0].transcript;
    recognition=null;
+   home.classList.remove("listening");
+
+   if(await handleFlashlightCommand(spoken)){
+    micStatus.textContent="";
+    return;
+   }
+
+   input.value=spoken;
+   document.getElementById("aiHomeStatus").textContent="আপনার কথা বুঝেছি, উত্তর তৈরি হচ্ছে...";
+   micStatus.textContent="আপনার কথা পাওয়া গেছে। উত্তর তৈরি হচ্ছে...";
    sendMessage();
   };
   recognition.onerror=()=>{
+   home.classList.remove("listening");
+   document.getElementById("aiHomeStatus").textContent="আবার কথা বলতে মাইক চাপুন";
    micStatus.textContent="ভয়েস পাওয়া যায়নি। আবার চেষ্টা করুন।";
    recognition=null;
   };
   recognition.onend=()=>{
+   home.classList.remove("listening");
    if(recognition)recognition=null;
   };
-  recognition.start();
- };
+  try{recognition.start();}
+  catch(e){
+   recognition=null;
+   home.classList.remove("listening");
+   document.getElementById("aiHomeStatus").textContent="মাইক চালু করা যায়নি";
+  }
+ }
+ document.getElementById("aiMicBtn").onclick=startVoiceListening;
+ document.getElementById("aiHomeMicBtn").onclick=startVoiceListening;
 
  async function sendMessage(){
   const value=input.value.trim();
@@ -959,6 +1149,19 @@ nav{gap:15px}
   const female=bangla.find(v=>/female|woman|মহিলা/i.test(v.name));
   if(female)utterance.voice=female;
   else if(bangla.length)utterance.voice=bangla[0];
+  utterance.onstart=()=>{
+   home.classList.remove("listening");
+   home.classList.add("speaking");
+   document.getElementById("aiHomeStatus").textContent="🔊 AI কথা বলছে...";
+  };
+  utterance.onend=()=>{
+   home.classList.remove("speaking");
+   document.getElementById("aiHomeStatus").textContent="AI সহকারী প্রস্তুত";
+  };
+  utterance.onerror=()=>{
+   home.classList.remove("speaking");
+   document.getElementById("aiHomeStatus").textContent="AI সহকারী প্রস্তুত";
+  };
   speechSynthesis.speak(utterance);
  }
 
