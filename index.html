@@ -185,6 +185,30 @@ nav{gap:15px}
  box-shadow:0 0 12px #ffd76a;
 }
 
+
+/* Premium AI interface */
+#aiChatPage{background:radial-gradient(ellipse at 50% 35%,#123d30 0%,#071b15 55%,#04110d 100%)}
+.premium-header{min-height:66px;padding:10px 13px;justify-content:space-between;background:#09271fdd;border-bottom:1px solid #c6a65355}
+.premium-icon{width:40px;height:40px;border:1px solid #c6a65366;border-radius:14px;background:#14392d;color:#f3d47d;font-size:25px}
+.premium-title{text-align:center;flex:1}
+.premium-title strong{font-size:21px;letter-spacing:1px}
+.premium-title small{display:block;margin-top:3px}
+.premium-menu{display:none;position:absolute;z-index:5;top:65px;left:12px;width:190px;padding:9px;border:1px solid #c6a65388;border-radius:15px;background:#102e24;box-shadow:0 10px 30px #0009}
+.premium-menu.open{display:grid;gap:8px}
+.premium-menu button{padding:12px;text-align:left;border:1px solid #c6a65344;border-radius:10px;background:#194333;color:#f4d98b;font-size:15px}
+.premium-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.ai-orb{position:relative;width:155px;height:155px;display:grid;place-items:center;margin:0 auto 18px}
+.orb-core{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-family:serif;font-size:42px;color:#fff0bd;background:radial-gradient(circle at 35% 25%,#8cebd0,#138b69 48%,#063c30 80%);box-shadow:0 0 25px #36d6a088,0 0 65px #13a87955;animation:orbPulse 3s ease-in-out infinite}
+.ai-orb i,.ai-orb b{position:absolute;inset:5px;border:1px solid #d8c27699;border-radius:50%;animation:orbSpin 8s linear infinite}
+.ai-orb b{inset:17px;border-color:#55e5c599;animation:orbSpin 5s linear infinite reverse}
+@keyframes orbSpin{to{transform:rotate(360deg)}}
+@keyframes orbPulse{50%{transform:scale(1.09);box-shadow:0 0 38px #36d6a0bb,0 0 85px #13a87977}}
+.premium-welcome h2{margin:0}
+.premium-welcome p{margin:0 12px}
+.premium-status{padding:7px 15px;border:1px solid #55c99a66;border-radius:20px;color:#8de3b9;font-size:12px}
+.ai-input-area{background:linear-gradient(145deg,#10392b,#061a14)}
+#aiMessage{border-radius:17px}
+.ai-tools{margin-top:10px}
 </style>
 </head>
 <body>
@@ -474,14 +498,18 @@ nav{gap:15px}
 </style>
 
 <div id="aiChatPage">
- <div class="ai-header">
-  <button class="ai-close" id="aiClose" aria-label="ফিরে যান">←</button>
-  <div class="ai-avatar">🤖</div>
-  <div class="ai-headtext">
-   <strong>আল-কুরআন AI সহকারী</strong>
-   <small>ইসলাম ও ওয়েবসাইট সম্পর্কিত সহায়তা</small>
+ <div class="ai-header premium-header">
+  <button class="premium-icon" onclick="document.getElementById('aiMenu').classList.toggle('open')">⋮</button>
+  <div class="ai-headtext premium-title">
+   <strong>আল-কুরআন</strong>
+   <small>AI ইসলামিক সহকারী</small>
   </div>
-  <button class="ai-close" id="aiSettings" aria-label="সেটিংস">⚙️</button>
+  <button class="premium-icon" onclick="alert('নোটিফিকেশন শিগগিরই আসছে')">♧</button>
+  <button class="premium-icon" onclick="document.getElementById('aiMessages').scrollTo({top:document.getElementById('aiMessages').scrollHeight,behavior:'smooth'})">▤</button>
+ </div>
+ <div id="aiMenu" class="premium-menu">
+  <button id="aiSettings">⚙️ সেটিংস</button>
+  <button id="aiClose">← ফিরে যান</button>
  </div>
  <div id="aiSettingsPanel" style="display:none;padding:18px;background:#102a20;border-bottom:1px solid #c6a653">
   <h3 style="color:#f2d27b;margin-top:0">AI সেটিংস</h3>
@@ -494,11 +522,11 @@ nav{gap:15px}
  </div>
 
  <div id="aiMessages">
-  <div class="ai-welcome">
-   <div style="font-size:55px">🤖</div>
+  <div class="ai-welcome premium-welcome">
+   <div class="ai-orb"><div class="orb-core">ق</div><i></i><b></b></div>
    <h2>আসসালামু আলাইকুম!</h2>
-   <p>আল-কুরআনুল কারীম AI সহকারীতে স্বাগতম।<br>
-   ইসলামিক বিষয় ও ওয়েবসাইট ব্যবহার সম্পর্কে প্রশ্ন করতে পারবেন।</p>
+   <p>আল-কুরআন AI সহকারী প্রস্তুত।<br>ইসলামিক বিষয়ে আপনার প্রশ্ন লিখুন।</p>
+   <span class="premium-status">● অনলাইন সহকারী</span>
   </div>
  </div>
  <div class="ai-input-area">
