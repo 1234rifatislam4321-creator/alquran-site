@@ -589,6 +589,13 @@ nav{gap:15px}
   <input id="aiUserName" placeholder="আপনার নাম লিখুন" style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 14px;border-radius:10px;background:#061a14;color:white;border:1px solid #638c75">
   <label>Gemini API Key</label>
   <input id="aiApiKey" type="password" placeholder="API Key লিখুন" style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 14px;border-radius:10px;background:#061a14;color:white;border:1px solid #638c75">
+  <div style="margin:8px 0 15px;padding:13px;border:1px solid #638c75;border-radius:12px;background:#0a2118">
+   <label style="display:flex;align-items:center;gap:10px;color:#f2d27b">
+    <input id="aiLocationEnabled" type="checkbox" style="width:19px;height:19px;accent-color:#d4ae53">
+    <strong>📍 লোকেশন চালু করুন</strong>
+   </label>
+   <div id="aiLocationStatus" style="font-size:13px;color:#c5d8ca;margin-top:9px">লোকেশন বন্ধ আছে।</div>
+  </div>
   <button id="aiSaveSettings" style="padding:11px 20px;border:0;border-radius:20px;background:#d4ae53;color:#10251b">সেভ করুন</button>
   <p style="font-size:12px;color:#b8c9bd">API Key আপাতত এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে। এটি নিরাপদ সার্ভার সংরক্ষণ নয়।</p>
  </div>
@@ -642,6 +649,8 @@ nav{gap:15px}
  const settings=document.getElementById("aiSettingsPanel");
  const nameInput=document.getElementById("aiUserName");
  const keyInput=document.getElementById("aiApiKey");
+ const locationToggle=document.getElementById("aiLocationEnabled");
+ const locationStatus=document.getElementById("aiLocationStatus");
  const imageInput=document.getElementById("aiImageInput");
  const micStatus=document.getElementById("aiMicStatus");
  const powerButton=document.getElementById("aiPower");
@@ -651,6 +660,87 @@ nav{gap:15px}
 
  nameInput.value=localStorage.getItem("alquran_ai_name")||"";
  keyInput.value=localStorage.getItem("alquran_ai_key")||"";
+
+ let locationRequestId=0;
+
+ function showSavedPrayerPlace(){
+  try{
+   const label=localStorage.getItem("alquran_ai_location_label");
+   const saved=JSON.parse(localStorage.getItem("prayerPlace"));
+   if(label){
+    locationStatus.textContent="📍 "+label;
+    return;
+   }
+   if(saved){
+    locationStatus.textContent="📍 নামাজের সেটিংস: "+[saved.upazila,saved.district,saved.division].filter(Boolean).join(", ");
+    return;
+   }
+  }catch(e){}
+  locationStatus.textContent="লোকেশন বন্ধ আছে।";
+ }
+
+ function enableAILocation(){
+  const requestId=++locationRequestId;
+  if(!navigator.geolocation){
+   locationToggle.checked=false;
+   locationStatus.textContent="এই ব্রাউজারে GPS সুবিধা নেই।";
+   return;
+  }
+  locationStatus.textContent="📍 ফোনের লোকেশন অনুমতি চাওয়া হচ্ছে...";
+  navigator.geolocation.getCurrentPosition(async pos=>{
+   if(requestId!==locationRequestId||!locationToggle.checked)return;
+   const loc={lat:pos.coords.latitude,lon:pos.coords.longitude};
+   localStorage.setItem("alquran_ai_location",JSON.stringify(loc));
+   localStorage.setItem("alquran_ai_location_enabled","true");
+   locationStatus.textContent="📍 বর্তমান অবস্থান পাওয়া গেছে। এলাকার নাম খোঁজা হচ্ছে...";
+   try{
+    const url="https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+loc.lat+"&lon="+loc.lon;
+    const r=await fetch(url);
+    const j=await r.json();
+    if(requestId!==locationRequestId||!locationToggle.checked)return;
+    const a=j.address||{};
+    const area=[a.suburb||a.neighbourhood||a.village||a.town||a.city_district,a.city||a.county,a.state].filter(Boolean);
+    const label=area.join(", ")||"বর্তমান GPS অবস্থান";
+    localStorage.setItem("alquran_ai_location_label",label);
+    locationStatus.textContent="📍 "+label;
+   }catch(e){
+    locationStatus.textContent="📍 GPS লোকেশন চালু আছে।";
+   }
+  },()=>{
+   if(requestId!==locationRequestId)return;
+   locationToggle.checked=false;
+   localStorage.setItem("alquran_ai_location_enabled","false");
+   localStorage.removeItem("alquran_ai_location");
+   localStorage.removeItem("alquran_ai_location_label");
+   showSavedPrayerPlace();
+   locationStatus.textContent="লোকেশন অনুমতি পাওয়া যায়নি। ফোনের Location চালু করে আবার চেষ্টা করুন।";
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
+ }
+
+ locationToggle.checked=localStorage.getItem("alquran_ai_location_enabled")==="true";
+ if(locationToggle.checked){
+  const savedLocation=localStorage.getItem("alquran_ai_location");
+  const savedLabel=localStorage.getItem("alquran_ai_location_label");
+  if(savedLocation&&savedLabel){
+   locationStatus.textContent="📍 "+savedLabel;
+  }else{
+   enableAILocation();
+  }
+ }else{
+  showSavedPrayerPlace();
+ }
+
+ locationToggle.onchange=()=>{
+  if(locationToggle.checked){
+   enableAILocation();
+  }else{
+   ++locationRequestId;
+   localStorage.setItem("alquran_ai_location_enabled","false");
+   localStorage.removeItem("alquran_ai_location");
+   localStorage.removeItem("alquran_ai_location_label");
+   showSavedPrayerPlace();
+  }
+ };
 
  document.getElementById("aiSettings").onclick=()=>{
   settings.style.display=settings.style.display==="none"?"block":"none";
