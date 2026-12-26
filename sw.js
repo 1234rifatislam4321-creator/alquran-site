@@ -1,4 +1,4 @@
-const CACHE="alquran-app-v21";
+const CACHE="alquran-app-v22";
 
 const FILES=[
  "./",
