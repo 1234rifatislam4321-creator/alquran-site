@@ -205,23 +205,11 @@ nav{gap:15px}
 </div>
 </section>
 
-<section class="container" id="about">
-<div class="welcome">
-<div class="arabic">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</div>
-<h2 class="section-title">আসুন, কুরআনের পথে চলি</h2>
-<p>সবার জন্য সহজ, সুন্দর ও নির্ভরযোগ্য কুরআন পাঠ এবং ইসলামিক জ্ঞান অর্জনের একটি ওয়েবসাইট তৈরি করাই আমাদের লক্ষ্য।</p>
-</div>
-</section>
+
 </main>
 
 
-<section class="install-app-section" id="installAppSection">
- <div class="install-app-box">
-  <h2>📲 আল-কুরআনুল কারীম অ্যাপ</h2>
-  <p>আপনার ফোনে ইনস্টল করুন এবং সহজে ইসলামিক সুবিধাগুলো ব্যবহার করুন।</p>
-  <button class="install-app-btn" id="installAppBtn">⬇️ অ্যাপ ইনস্টল করুন</button>
- </div>
-</section>
+
 <footer>
 <p>© 2026 Al-Quranul Kareem | পবিত্র কুরআনের জন্য একটি উদ্যোগ</p>
 </footer>
@@ -680,28 +668,6 @@ nav{gap:15px}
 
 
 <script>
-let installPrompt=null;
-const installBtn=document.getElementById("installAppBtn");
-window.addEventListener("beforeinstallprompt",e=>{
- e.preventDefault();
- installPrompt=e;
-});
-if(installBtn){
- installBtn.addEventListener("click",async()=>{
-  if(installPrompt){
-   installPrompt.prompt();
-   await installPrompt.userChoice;
-   installPrompt=null;
-  }else if(window.matchMedia("(display-mode: standalone)").matches){
-   alert("অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে।");
-  }else{
-   alert("Chrome-এর ⋮ মেনু খুলে Install app অথবা Add to Home screen চাপুন।");
-  }
- });
-}
-window.addEventListener("appinstalled",()=>{
- if(installBtn)installBtn.textContent="✓ অ্যাপ ইনস্টল হয়েছে";
-});
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
 }
