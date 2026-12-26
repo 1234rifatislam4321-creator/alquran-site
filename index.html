@@ -209,6 +209,78 @@ nav{gap:15px}
 .ai-input-area{background:linear-gradient(145deg,#10392b,#061a14)}
 #aiMessage{border-radius:17px}
 .ai-tools{margin-top:10px}
+
+/* 3D Quran and Rehal premium animation */
+.quran-scene{
+ width:230px;height:250px;margin:0 auto 18px;
+ display:grid;place-items:center;perspective:900px;
+ filter:drop-shadow(0 15px 25px #0008);
+}
+.quran-assembly{
+ position:relative;width:190px;height:205px;
+ transform-style:preserve-3d;
+ animation:quranFloat 4s ease-in-out infinite,quranRotate 16s ease-in-out infinite;
+}
+.quran-book{
+ position:absolute;left:39px;top:17px;
+ width:112px;height:139px;
+ transform-style:preserve-3d;
+ transform:rotateX(9deg) rotateY(-12deg);
+}
+.quran-cover{
+ position:absolute;inset:0;
+ border:3px solid #d4ae53;border-radius:5px 10px 10px 5px;
+ background:linear-gradient(135deg,#176b48,#06432f 55%,#032b20);
+ box-shadow:inset 0 0 0 4px #c6a65355,inset 0 0 22px #0008,5px 5px 10px #0008;
+ display:grid;place-items:center;
+ backface-visibility:hidden;
+}
+.cover-border{
+ width:82%;height:82%;border:1px solid #e5c56c;
+ display:flex;flex-direction:column;align-items:center;justify-content:space-around;
+ color:#f7dc91;text-align:center;padding:5px;box-sizing:border-box;
+}
+.cover-border strong{font-family:serif;font-size:19px;text-shadow:0 0 8px #e9c46a88}
+.cover-top,.cover-flower{font-size:23px}
+.cover-bottom{font-family:serif;font-size:9px}
+.quran-spine{
+ position:absolute;left:-9px;top:3px;width:10px;height:133px;
+ background:linear-gradient(90deg,#75491d,#e1b957,#80501d);
+ transform:rotateY(-90deg);transform-origin:right;
+}
+.quran-rehal{
+ position:absolute;left:22px;top:140px;width:150px;height:60px;
+ transform-style:preserve-3d;
+}
+.rehal-left,.rehal-right{
+ position:absolute;left:68px;top:-4px;width:13px;height:85px;
+ border:1px solid #d9ad52;border-radius:4px;
+ background:linear-gradient(90deg,#603b19,#d6a64e,#70451f);
+ transform:rotate(48deg);
+ box-shadow:0 3px 8px #0008;
+}
+.rehal-right{transform:rotate(-48deg)}
+@keyframes quranFloat{
+ 0%,100%{translate:0 0;scale:1}
+ 50%{translate:0 -9px;scale:1.045}
+}
+@keyframes quranRotate{
+ 0%,100%{rotate:0deg}
+ 50%{rotate:5deg}
+}
+.ai-tools{
+ padding:10px;background:linear-gradient(145deg,#174a36,#09271e);
+ border:1px solid #c6a65399;border-radius:23px;
+ box-shadow:0 8px 25px #0006,inset 0 1px 8px #ffffff12;
+}
+.ai-tool{
+ min-height:58px;border-radius:17px;
+ background:linear-gradient(145deg,#205b41,#103b2b);
+ border:1px solid #d2b45d99;
+ color:#f8dc91;font-size:14px;
+ box-shadow:inset 0 1px 5px #ffffff18,0 4px 12px #0005;
+}
+.ai-tool:active{transform:scale(.95);box-shadow:0 0 15px #d4ae5388}
 </style>
 </head>
 <body>
@@ -523,7 +595,25 @@ nav{gap:15px}
 
  <div id="aiMessages">
   <div class="ai-welcome premium-welcome">
-   <div class="ai-orb"><div class="orb-core">ق</div><i></i><b></b></div>
+   <div class="quran-scene">
+    <div class="quran-assembly">
+      <div class="quran-rehal">
+        <div class="rehal-left"></div>
+        <div class="rehal-right"></div>
+      </div>
+      <div class="quran-book">
+        <div class="quran-spine"></div>
+        <div class="quran-cover">
+          <div class="cover-border">
+            <span class="cover-top">۞</span>
+            <strong>القرآن الكريم</strong>
+            <span class="cover-bottom">ٱلْقُرْآنُ الْكَرِيمُ</span>
+            <span class="cover-flower">۞</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
    <h2>আসসালামু আলাইকুম!</h2>
    <p>আল-কুরআন AI সহকারী প্রস্তুত।<br>ইসলামিক বিষয়ে আপনার প্রশ্ন লিখুন।</p>
    <span class="premium-status">● অনলাইন সহকারী</span>
@@ -535,8 +625,8 @@ nav{gap:15px}
    <button class="ai-send" id="aiSend">➤</button>
   </div>
   <div class="ai-tools">
-   <button class="ai-tool" id="aiImageBtn">▧ ছবি পাঠান</button>
-   <button class="ai-tool" id="aiMicBtn">🎙 ভয়েস</button>
+   <button class="ai-tool" id="aiImageBtn">🖼️ ছবি পাঠান</button>
+   <button class="ai-tool" id="aiMicBtn">🎙️ ভয়েস</button>
    <button class="ai-tool" id="aiPower">⏻ AI চালু</button>
   </div>
   <input type="file" id="aiImageInput" accept="image/*">
