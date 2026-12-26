@@ -277,7 +277,7 @@ function renderDateCards(d){
 
  const options={timeZone:"Asia/Dhaka"};
  $("banglaDate").textContent=new Intl.DateTimeFormat(
-  "bn-BD",{...options,weekday:"long",day:"numeric",month:"long",year:"numeric"}
+  "bn-BD-u-ca-beng-nu-beng",{...options,weekday:"long",day:"numeric",month:"long",year:"numeric"}
  ).format(d);
 
  $("englishDate").textContent=new Intl.DateTimeFormat(
