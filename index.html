@@ -55,6 +55,50 @@ nav{gap:15px}
 .install-app-box p{color:#c5d5ca;margin-bottom:16px}
 .install-app-btn{background:linear-gradient(135deg,#e1c27a,#b88b3e);color:#10251a;border:1px solid #f1d58e;border-radius:14px;padding:13px 30px;font:700 18px 'Hind Siliguri',sans-serif;cursor:pointer;min-height:52px}
 @media(max-width:600px){.install-app-section{padding:0 15px}.install-app-btn{width:100%}}
+
+/* HOME HERO SLIDER */
+.hero-slider{
+ position:relative;min-height:340px;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 35%,#286448 0%,#123b2b 48%,#061a14 100%);
+ border-bottom:1px solid #d9b86c66;
+ touch-action:pan-y;
+}
+.hero-slide{
+ position:absolute;inset:0;display:flex;align-items:center;
+ justify-content:center;gap:35px;padding:35px 18px;
+ opacity:0;visibility:hidden;transform:translateX(25px);
+ transition:opacity .55s ease,transform .55s ease,visibility .55s;
+ text-align:center;
+}
+.hero-slide.active{
+ opacity:1;visibility:visible;transform:translateX(0);
+}
+.hero-art{width:145px;height:145px;flex-shrink:0;filter:drop-shadow(0 8px 12px #0008)}
+.hero-copy{max-width:490px}
+.hero-copy .bismillah{font:27px Amiri;color:var(--gold);margin-bottom:8px}
+.hero-copy .arabic{font:48px Amiri;color:var(--gold)}
+.hero-copy h1{font-size:clamp(25px,4vw,39px);color:#f2d995;margin:8px 0}
+.hero-copy p{color:#c5d5ca;font-size:16px;line-height:1.8}
+.hero-dots{
+ position:absolute;bottom:13px;left:0;right:0;
+ display:flex;justify-content:center;gap:9px;z-index:5;
+}
+.hero-dot{
+ width:9px;height:9px;border:0;border-radius:20px;
+ background:#c5d5ca88;padding:0;cursor:pointer;
+ transition:all .3s;
+}
+.hero-dot.active{width:27px;background:var(--gold)}
+@media(max-width:600px){
+ .hero-slider{min-height:250px}
+ .hero-slide{gap:12px;padding:25px 14px 35px;flex-direction:column}
+ .hero-art{width:78px;height:78px}
+ .hero-copy .bismillah{font-size:20px;margin-bottom:3px}
+ .hero-copy .arabic{font-size:35px}
+ .hero-copy h1{font-size:25px;margin:4px 0}
+ .hero-copy p{font-size:14px;line-height:1.6}
+}
+
 </style>
 </head>
 <body>
@@ -67,11 +111,54 @@ nav{gap:15px}
 </nav>
 </header>
 
-<section class="hero" id="home">
-<div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-<div class="arabic">الْقُرْآنُ الْكَرِيمُ</div>
-<h1>আল-কুরআনুল কারীম</h1>
-<p>পবিত্র কুরআন পড়ুন, শুনুন এবং বুঝুন</p>
+<section class="hero-slider" id="home">
+ <div class="hero-slide active">
+  <svg class="hero-art" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+   <path d="M80 35C58 20 31 24 17 35V119C38 107 61 112 80 128C99 112 122 107 143 119V35C129 24 102 20 80 35Z" fill="#174b35" stroke="#e1c27a" stroke-width="4"/>
+   <path d="M80 35V128M25 47C43 39 59 43 72 51M25 64C43 56 59 60 72 68M25 81C43 73 59 77 72 85M135 47C117 39 101 43 88 51M135 64C117 56 101 60 88 68M135 81C117 73 101 77 88 85" stroke="#f2d995" stroke-width="3" stroke-linecap="round"/>
+   <path d="M80 13V3M46 19L40 10M114 19L120 10" stroke="#e1c27a" stroke-width="3" stroke-linecap="round"/>
+   <circle cx="80" cy="145" r="5" fill="#e1c27a"/>
+  </svg>
+  <div class="hero-copy">
+   <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+   <div class="arabic">الْقُرْآنُ الْكَرِيمُ</div>
+   <h1>আল-কুরআনুল কারীম</h1>
+   <p>পবিত্র কুরআন পড়ুন, শুনুন এবং বুঝুন</p>
+  </div>
+ </div>
+
+ <div class="hero-slide">
+  <svg class="hero-art" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+   <rect x="27" y="35" width="106" height="88" rx="25" fill="#174b35" stroke="#e1c27a" stroke-width="4"/>
+   <rect x="43" y="53" width="74" height="42" rx="13" fill="#092219" stroke="#d9b86c" stroke-width="3"/>
+   <circle cx="64" cy="74" r="6" fill="#e1c27a"/>
+   <circle cx="96" cy="74" r="6" fill="#e1c27a"/>
+   <path d="M65 86Q80 98 95 86M80 35V20M70 20H90M27 75H15M133 75H145" stroke="#e1c27a" stroke-width="4" stroke-linecap="round"/>
+   <path d="M30 20L34 10L38 20L48 24L38 28L34 38L30 28L20 24L30 20ZM120 115L124 105L128 115L138 119L128 123L124 133L120 123L110 119L120 115Z" fill="#f2d995"/>
+  </svg>
+  <div class="hero-copy">
+   <h1>AI সহায়তা</h1>
+   <p>কোনো সমস্যা হলে বাম পাশের AI বাটনে ক্লিক করে সমাধান জানুন।</p>
+  </div>
+ </div>
+
+ <div class="hero-slide">
+  <svg class="hero-art" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+   <path d="M80 17C45 17 18 43 18 76C18 91 24 105 34 116L28 143L58 130C65 133 73 135 80 135C115 135 142 109 142 76C142 43 115 17 80 17Z" fill="#176b43" stroke="#e1c27a" stroke-width="4"/>
+   <path d="M59 48C56 44 51 45 48 50C42 59 51 76 65 91C79 106 97 114 106 107C111 103 112 98 108 94L94 84C90 81 86 83 82 88L78 91C70 86 64 80 59 72L63 67C67 63 68 59 65 55L59 48Z" fill="#f2d995"/>
+   <path d="M106 32L111 20L116 32L128 37L116 42L111 54L106 42L94 37L106 32Z" fill="#e1c27a"/>
+  </svg>
+  <div class="hero-copy">
+   <h1>WhatsApp সাপোর্ট</h1>
+   <p>যেকোনো সমস্যা হলে ডান পাশের WhatsApp বাটনে ক্লিক করে আমাদের জানান।</p>
+  </div>
+ </div>
+
+ <div class="hero-dots">
+  <button class="hero-dot active" aria-label="স্লাইড ১"></button>
+  <button class="hero-dot" aria-label="স্লাইড ২"></button>
+  <button class="hero-dot" aria-label="স্লাইড ৩"></button>
+ </div>
 </section>
 
 <main>
@@ -621,6 +708,33 @@ if("serviceWorker" in navigator){
 </script>
 
 
+
+
+<script>
+(()=>{
+ const slider=document.querySelector(".hero-slider");
+ if(!slider)return;
+ const slides=[...slider.querySelectorAll(".hero-slide")];
+ const dots=[...slider.querySelectorAll(".hero-dot")];
+ let current=0,timer;
+ function showSlide(n){
+  current=(n+slides.length)%slides.length;
+  slides.forEach((s,i)=>s.classList.toggle("active",i===current));
+  dots.forEach((d,i)=>d.classList.toggle("active",i===current));
+ }
+ function start(){clearInterval(timer);timer=setInterval(()=>showSlide(current+1),5000)}
+ dots.forEach((dot,i)=>dot.addEventListener("click",()=>{showSlide(i);start()}));
+ let startX=0;
+ slider.addEventListener("touchstart",e=>{startX=e.changedTouches[0].clientX},{passive:true});
+ slider.addEventListener("touchend",e=>{
+  const diff=e.changedTouches[0].clientX-startX;
+  if(Math.abs(diff)>45){showSlide(current+(diff<0?1:-1));start()}
+ },{passive:true});
+ slider.addEventListener("mouseenter",()=>clearInterval(timer));
+ slider.addEventListener("mouseleave",start);
+ start();
+})();
+</script>
 
 </body>
 </html>
