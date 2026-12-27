@@ -1742,18 +1742,41 @@ if("serviceWorker" in navigator){
   return window.matchMedia("(display-mode: standalone)").matches ||
          window.navigator.standalone===true;
  };
-
  if(isInstalled())return;
 
- // Show our install banner in every browser, including in-app browsers.
- banner.style.display="flex";
+ const ua=navigator.userAgent||"";
+ const isAndroid=/Android/i.test(ua);
+ const inApp=/TikTok|Bytedance|Messenger|FBAN|FBAV|Instagram|WhatsApp|Telegram|Line|Snapchat/i.test(ua);
 
+ banner.style.display="flex";
  let installPrompt=null;
+
+ function openChrome(){
+  if(!isAndroid)return false;
+  const current=new URL(window.location.href);
+  const fallback=encodeURIComponent(current.href);
+  const target="intent://"+current.host+current.pathname+current.search+
+   current.hash+"#Intent;scheme=https;package=com.android.chrome;"+
+   "S.browser_fallback_url="+fallback+";end";
+  window.location.href=target;
+  return true;
+ }
+
+ // In-app browser থেকে Chrome-এ যাওয়ার স্বয়ংক্রিয় চেষ্টা।
+ if(isAndroid && inApp){
+  try{
+   if(!sessionStorage.getItem("alquran_chrome_redirected")){
+    sessionStorage.setItem("alquran_chrome_redirected","1");
+    setTimeout(openChrome,300);
+   }
+  }catch(e){}
+ }
 
  window.addEventListener("beforeinstallprompt",event=>{
   if(isInstalled())return;
   event.preventDefault();
   installPrompt=event;
+  installButton.textContent="⬇ অ্যাপ ইনস্টল করুন";
   banner.style.display="flex";
  });
 
@@ -1763,13 +1786,8 @@ if("serviceWorker" in navigator){
 
  installButton.addEventListener("click",async()=>{
   if(!installPrompt){
-   const ua=navigator.userAgent||"";
-
-   if(/Android/i.test(ua)){
-    const current=new URL(window.location.href);
-    const target="intent://"+current.host+current.pathname+current.search+
-      "#Intent;scheme=https;package=com.android.chrome;end";
-    window.location.href=target;
+   if(isAndroid){
+    openChrome();
    }else if(/iPhone|iPad|iPod/i.test(ua)){
     alert("Safari-তে Share বাটনে চাপুন, তারপর Add to Home Screen নির্বাচন করুন।");
    }else{
@@ -1782,15 +1800,14 @@ if("serviceWorker" in navigator){
   installPrompt=null;
   installButton.disabled=true;
   installButton.textContent="অপেক্ষা করুন...";
-
   try{
    await promptEvent.prompt();
    await promptEvent.userChoice;
    banner.style.display="none";
-  }catch(error){
-   banner.style.display="none";
-  }finally{
+  }catch(error){}
+  finally{
    installButton.disabled=false;
+   installButton.textContent="⬇ অ্যাপ ইনস্টল করুন";
   }
  });
 
