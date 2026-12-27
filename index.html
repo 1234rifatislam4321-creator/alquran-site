@@ -1745,6 +1745,9 @@ if("serviceWorker" in navigator){
 
  if(isInstalled())return;
 
+ // Show our install banner in every browser, including in-app browsers.
+ banner.style.display="flex";
+
  let installPrompt=null;
 
  window.addEventListener("beforeinstallprompt",event=>{
@@ -1759,7 +1762,21 @@ if("serviceWorker" in navigator){
  });
 
  installButton.addEventListener("click",async()=>{
-  if(!installPrompt)return;
+  if(!installPrompt){
+   const ua=navigator.userAgent||"";
+
+   if(/Android/i.test(ua)){
+    const current=new URL(window.location.href);
+    const target="intent://"+current.host+current.pathname+current.search+
+      "#Intent;scheme=https;package=com.android.chrome;end";
+    window.location.href=target;
+   }else if(/iPhone|iPad|iPod/i.test(ua)){
+    alert("Safari-তে Share বাটনে চাপুন, তারপর Add to Home Screen নির্বাচন করুন।");
+   }else{
+    alert("ব্রাউজারের মেনু থেকে Install App বা Add to Home Screen নির্বাচন করুন।");
+   }
+   return;
+  }
 
   const promptEvent=installPrompt;
   installPrompt=null;
