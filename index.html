@@ -997,6 +997,11 @@ nav{gap:15px}
     <input id="aiUserName" type="text" placeholder="আপনার নাম">
     <label>Gemini API Key</label>
     <input id="aiApiKey" type="password" placeholder="API Key দিন">
+    <div id="alquranMembersBox" style="margin:12px 0;padding:12px;border:1px solid #c6a653;border-radius:10px;display:flex;justify-content:space-between;align-items:center">
+      <strong>📱 এই ডিভাইসে ইনস্টল</strong>
+      <strong id="alquranMembersCount">পরীক্ষা হচ্ছে...</strong>
+    </div>
+
     <label><input id="aiLocationEnabled" type="checkbox"> বর্তমান লোকেশন চালু</label>
     <div id="aiLocationStatus">লোকেশন বন্ধ আছে।</div>
     <button id="aiSaveSettings">সেটিংস সংরক্ষণ</button>
@@ -1811,9 +1816,18 @@ if("serviceWorker" in navigator){
   }
  });
 
+ const membersCount=document.getElementById("alquranMembersCount");
+ if(membersCount){
+  membersCount.textContent=
+   (isInstalled() || localStorage.getItem("alquran_pwa_installed")==="true")
+   ? "ইনস্টল হয়েছে" : "এখনো ইনস্টল হয়নি";
+ }
+
  window.addEventListener("appinstalled",()=>{
   banner.style.display="none";
   installPrompt=null;
+  localStorage.setItem("alquran_pwa_installed","true");
+  if(membersCount)membersCount.textContent="ইনস্টল হয়েছে";
  });
 })();
 </script>
