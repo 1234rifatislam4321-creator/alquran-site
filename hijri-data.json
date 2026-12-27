@@ -1,7 +1,7 @@
 {
-  "gregorianDate": "2026-12-27",
+  "gregorianDate": "2026-12-28",
   "hijri": {
-    "day": "18",
+    "day": "19",
     "month": 7,
     "monthName": "Rajab",
     "monthArabic": "رَجَب",
@@ -9,5 +9,5 @@
   },
   "status": "প্রাথমিক হিসাব",
   "source": "AlAdhan API",
-  "updatedAt": "2026-12-27T04:00:31.154349+06:00"
+  "updatedAt": "2026-12-28T04:27:14.801658+06:00"
 }
