@@ -1265,14 +1265,14 @@ nav{gap:15px}
  </div>
 </div>
 <h2 id="aiHomeGreeting">আপনার AI সহকারী</h2>
-   <p>আপনার ইসলামিক AI সহকারী প্রস্তুত</p>
+   <p id="aiHomeLocation">আপনার ইসলামিক AI সহকারী প্রস্তুত</p>
    <div class="ai-home-status" id="aiHomeStatus"><span></span> AI সহকারী প্রস্তুত</div>
    <div class="ai-mic-wrap">
  <div class="ai-wave ai-wave-left"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
  <button id="aiHomeMicBtn" class="ai-home-mic">🎙️ কথা বলুন</button>
  <div class="ai-wave ai-wave-right"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 </div>
-   <div id="aiHomeLocation" hidden></div>
+
   </div>
 
  </section>
@@ -1852,7 +1852,7 @@ let chatHistory=[];
    return;
   }
   recognition=new SpeechRecognition();
-  recognition.onstart=()=>startWaveVisualizer();
+  recognition.onstart=()=>stopWaveVisualizer();
   recognition.lang="bn-BD";
   recognition.continuous=false;
   recognition.interimResults=false;
