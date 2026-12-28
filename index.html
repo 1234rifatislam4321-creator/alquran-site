@@ -1004,6 +1004,16 @@ nav{gap:15px}
 
     <label><input id="aiLocationEnabled" type="checkbox"> বর্তমান লোকেশন চালু</label>
     <div id="aiLocationStatus">লোকেশন বন্ধ আছে।</div>
+    <hr style="margin:15px 0">
+    <h3>🔐 ফোন নম্বর দিয়ে লগইন</h3>
+    <label>ফোন নম্বর</label>
+    <input id="alqLoginPhone" type="tel" placeholder="01XXXXXXXXX">
+    <label>পাসওয়ার্ড</label>
+    <input id="alqLoginPassword" type="password" placeholder="পাসওয়ার্ড দিন">
+    <button type="button" id="alqRegisterBtn">নতুন অ্যাকাউন্ট তৈরি</button>
+    <button type="button" id="alqLoginBtn">লগইন</button>
+    <button type="button" id="alqLogoutBtn" style="display:none">লগআউট</button>
+    <div id="alqLoginStatus">এই ডিভাইসে এখনো লগইন করা হয়নি।</div>
     <button id="aiSaveSettings">সেটিংস সংরক্ষণ</button>
    </div>
    <button id="aiHomeExitBtn">← মূল ওয়েবসাইট</button>
@@ -1263,6 +1273,59 @@ document.getElementById("aiSaveSettings").onclick=()=>{
   alert("সেটিংস সংরক্ষণ হয়েছে।");
   settings.style.display="none";
  };
+
+
+ const alqUsersKey="alquran_local_users_v1";
+ const alqSessionKey="alquran_local_session_v1";
+ const alqStatus=document.getElementById("alqLoginStatus");
+ const alqPhone=document.getElementById("alqLoginPhone");
+ const alqPassword=document.getElementById("alqLoginPassword");
+ const alqRegister=document.getElementById("alqRegisterBtn");
+ const alqLogin=document.getElementById("alqLoginBtn");
+ const alqLogout=document.getElementById("alqLogoutBtn");
+
+ function alqUsers(){try{return JSON.parse(localStorage.getItem(alqUsersKey)||"[]")}catch(e){return []}}
+ function alqBytes(b){return btoa(String.fromCharCode(...new Uint8Array(b)))}
+ async function alqHash(password,salt){
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:150000,hash:"SHA-256"},key,256);
+  return alqBytes(bits);
+ }
+ function alqRefresh(){
+  const session=localStorage.getItem(alqSessionKey);
+  const user=alqUsers().find(u=>u.phone===session);
+  alqStatus.textContent=user?("লগইন: "+user.phone+(user.admin?" — স্থানীয় অ্যাডমিন":"")):"এই ডিভাইসে লগইন করা হয়নি।";
+  if(user && user.admin){
+   const list=alqUsers().map((u,i)=>(i+1)+". "+u.phone+" — "+new Date(u.createdAt).toLocaleString("bn-BD")).join("\\n");
+   alqStatus.textContent+="\\n\\nএই ডিভাইসের সদস্য তালিকা:\\n"+list;
+   alqStatus.style.whiteSpace="pre-wrap";
+  }
+  alqLogout.style.display=user?"block":"none";
+ }
+ alqRegister.onclick=async()=>{
+  const phone=alqPhone.value.trim(),password=alqPassword.value;
+  if(!/^01[3-9]\d{8}$/.test(phone)||password.length<8){alert("সঠিক বাংলাদেশি ফোন নম্বর ও অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন।");return}
+  const users=alqUsers();
+  if(users.some(u=>u.phone===phone)){alert("এই নম্বরে অ্যাকাউন্ট আছে। লগইন করুন।");return}
+  const salt=alqBytes(crypto.getRandomValues(new Uint8Array(16)));
+  const hash=await alqHash(password,salt);
+  users.push({phone,salt,hash,admin:users.length===0,createdAt:new Date().toISOString()});
+  localStorage.setItem(alqUsersKey,JSON.stringify(users));
+  localStorage.setItem(alqSessionKey,phone);
+  alqPassword.value="";
+  alqRefresh();
+  alert("এই ডিভাইসে অ্যাকাউন্ট তৈরি হয়েছে।");
+ };
+ alqLogin.onclick=async()=>{
+  const phone=alqPhone.value.trim(),password=alqPassword.value;
+  const user=alqUsers().find(u=>u.phone===phone);
+  if(!user||await alqHash(password,user.salt)!==user.hash){alert("ফোন নম্বর অথবা পাসওয়ার্ড ভুল।");return}
+  localStorage.setItem(alqSessionKey,phone);
+  alqPassword.value="";
+  alqRefresh();
+ };
+ alqLogout.onclick=()=>{localStorage.removeItem(alqSessionKey);alqRefresh()};
+ alqRefresh();
 
  function showAIHome(){
   home.style.display="flex";
