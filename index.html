@@ -1205,20 +1205,32 @@ body.ai-assistant-open{overflow:hidden!important;overscroll-behavior:none!import
 }
 
 
-/* Premium waterfall chat background and image picker */
+/* FULL SCREEN WATERFALL CHAT BACKGROUND */
 #aiConversationScreen{
- background:linear-gradient(180deg,rgba(3,12,22,.35),rgba(3,12,22,.62)),
- url("https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=1600&q=85") center/cover no-repeat!important;
+ flex:1!important;min-height:0!important;height:100%!important;
+ position:relative!important;isolation:isolate!important;
+ background-image:linear-gradient(180deg,rgba(2,10,20,.20),rgba(2,10,20,.38)),url("https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=1600&q=85")!important;
+ background-size:cover!important;background-position:center center!important;
+ background-repeat:no-repeat!important;
+}
+#aiConversationScreen .ai-header,
+#aiConversationScreen #aiMessages,
+#aiConversationScreen .ai-input-area{
+ background:transparent!important;
 }
 #aiConversationScreen .ai-header{
- background:rgba(5,18,30,.68)!important;
- backdrop-filter:blur(12px);
+ background:rgba(3,12,22,.30)!important;
+ backdrop-filter:blur(8px);
 }
-#aiConversationScreen #aiMessages{background:transparent!important}
+#aiConversationScreen #aiMessages{
+ flex:1!important;min-height:0!important;
+ overflow-y:auto!important;
+ background:rgba(3,12,22,.08)!important;
+}
 #aiConversationScreen .ai-input-area{
- background:rgba(4,16,27,.78)!important;
- backdrop-filter:blur(14px);
- border-top:1px solid #ffffff25;
+ background:rgba(3,12,22,.42)!important;
+ backdrop-filter:blur(10px);
+ border-top:1px solid #ffffff35;
 }
 .ai-image-upload{
  display:inline-flex;align-items:center;justify-content:center;
@@ -1229,7 +1241,6 @@ body.ai-assistant-open{overflow:hidden!important;overscroll-behavior:none!import
 }
 .ai-image-upload:active{transform:scale(.96)}
 #aiImageInput{display:none!important}
-
 </style>
 
 <div id="aiChatPage">
