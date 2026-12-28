@@ -1204,6 +1204,32 @@ body.ai-assistant-open{overflow:hidden!important;overscroll-behavior:none!import
  border-style:dashed!important;
 }
 
+
+/* Premium waterfall chat background and image picker */
+#aiConversationScreen{
+ background:linear-gradient(180deg,rgba(3,12,22,.35),rgba(3,12,22,.62)),
+ url("https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=1600&q=85") center/cover no-repeat!important;
+}
+#aiConversationScreen .ai-header{
+ background:rgba(5,18,30,.68)!important;
+ backdrop-filter:blur(12px);
+}
+#aiConversationScreen #aiMessages{background:transparent!important}
+#aiConversationScreen .ai-input-area{
+ background:rgba(4,16,27,.78)!important;
+ backdrop-filter:blur(14px);
+ border-top:1px solid #ffffff25;
+}
+.ai-image-upload{
+ display:inline-flex;align-items:center;justify-content:center;
+ margin:8px 4px;padding:10px 16px;border-radius:13px;
+ border:1px solid #8bd8ff88;
+ background:linear-gradient(135deg,#174b68,#263c68);
+ color:#fff;font-weight:700;cursor:pointer;
+}
+.ai-image-upload:active{transform:scale(.96)}
+#aiImageInput{display:none!important}
+
 </style>
 
 <div id="aiChatPage">
@@ -1287,25 +1313,7 @@ body.ai-assistant-open{overflow:hidden!important;overscroll-behavior:none!import
  </div>
  <div id="aiMessages">
   <div class="ai-welcome premium-welcome">
-   <div class="quran-scene">
-    <div class="quran-assembly">
-      <div class="quran-rehal">
-        <div class="rehal-left"></div>
-        <div class="rehal-right"></div>
-      </div>
-      <div class="quran-book">
-        <div class="quran-spine"></div>
-        <div class="quran-cover">
-          <div class="cover-border">
-            <span class="cover-top">۞</span>
-            <strong>القرآن الكريم</strong>
-            <span class="cover-bottom">ٱلْقُرْآنُ الْكَرِيمُ</span>
-            <span class="cover-flower">۞</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+   
    <h2>এই অ্যাপের বিষয়ে কী সাহায্য করতে পারি?</h2>
    <p>কুরআন-হাদিসসহ যেকোনো বিষয়ে প্রশ্ন করুন। আমি আপনাকে সাহায্য করার চেষ্টা করব।</p>
    <span class="premium-status">● অনলাইন সহকারী</span>
@@ -1316,6 +1324,7 @@ body.ai-assistant-open{overflow:hidden!important;overscroll-behavior:none!import
    <input id="aiMessage" placeholder="আপনার প্রশ্ন লিখুন..." autocomplete="off">
    <button class="ai-send" id="aiSend">➤</button>
   </div>
+  <label class="ai-image-upload" for="aiImageInput" title="ছবি নির্বাচন করুন">📷 ছবি</label>
   <input type="file" id="aiImageInput" accept="image/*">
   <div id="aiMicStatus"></div>
  </div>
