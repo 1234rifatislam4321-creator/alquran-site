@@ -1133,6 +1133,59 @@ nav{gap:15px}
  50%{height:36px!important}
 }
 
+
+/* ROBOT NATURAL ANIMATION UPDATE */
+#aiHomeScreen .robot-eye{
+ animation:robotHumanBlink 5s infinite!important;
+ animation-delay:0s!important;
+ transform-origin:center center!important;
+}
+#aiHomeScreen .robot-eye:nth-child(2){
+ animation-delay:0s!important;
+}
+@keyframes robotHumanBlink{
+  0%,41%,44%,100%{transform:scaleY(1)}
+  42%,43%{transform:scaleY(.08)}
+}
+#aiHomeScreen .robot-antenna:before{
+ animation:antennaBlink 3.2s ease-in-out infinite!important;
+}
+@keyframes antennaBlink{
+  0%,72%,78%,100%{opacity:1;transform:scale(1)}
+  74%,76%{opacity:.12;transform:scale(.55)}
+}
+#aiHomeScreen .ai-orbit{
+ animation-play-state:running!important;
+}
+#aiHomeScreen .orbit-one{
+ animation:orbitSpin 19s linear infinite!important;
+}
+#aiHomeScreen .orbit-two{
+ animation:orbitSpin 27s linear infinite reverse!important;
+}
+#aiHomeScreen .orbit-three{
+ animation:orbitSpin 34s linear infinite!important;
+}
+#aiHomeScreen.speaking .orbit-one{
+ inset:5% -8%!important;
+ animation-duration:2.7s!important;
+}
+#aiHomeScreen.speaking .orbit-two{
+ inset:14% -5%!important;
+ animation-duration:3.8s!important;
+}
+#aiHomeScreen.speaking .orbit-three{
+ inset:0% 10%!important;
+ animation-duration:5.2s!important;
+}
+#aiHomeScreen.speaking .ai-orbit{
+ border-width:2px!important;
+ filter:drop-shadow(0 0 8px #8c75ff);
+}
+#aiHomeScreen.speaking .orbit-three{
+ border-style:dashed!important;
+}
+
 </style>
 
 <div id="aiChatPage">
