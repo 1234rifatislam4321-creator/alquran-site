@@ -931,6 +931,8 @@ nav{gap:15px}
  padding-bottom:env(safe-area-inset-bottom);
 }
 #aiChatPage.active{display:flex}
+body.ai-assistant-open{overflow:hidden!important;overscroll-behavior:none!important}
+#aiChatPage{overscroll-behavior:contain}
 .ai-header{
  display:flex;align-items:center;gap:12px;
  padding:15px;background:#0b3025;
@@ -1745,6 +1747,7 @@ function showAIChat(){
  };
  document.getElementById("aiHomeExitBtn").onclick=()=>{
   page.classList.remove("active");
+  document.body.classList.remove("ai-assistant-open");
  };
  document.getElementById("aiOpenChat").onclick=showAIChat;
  document.getElementById("aiHomeTab").onclick=()=>{
@@ -1760,6 +1763,7 @@ function showAIChat(){
  document.getElementById("aiMemoryTab").onclick=showAIMemory;
 
  document.getElementById("aiAssistantButton").onclick=()=>{
+  document.body.classList.add("ai-assistant-open");
   page.classList.add("active");
   showAIHome();
   updateAIHomeLocation();
