@@ -1641,9 +1641,8 @@ function showAIChat(){
   aiPattern=[];
   const saved=localStorage.getItem(memoryStoreKey);
   if(!saved){
-   memoryContent.innerHTML='<h2>মেমোরি সুরক্ষা সেটআপ</h2><p>মেমোরিতে ঢোকার জন্য একটি আলাদা PIN অথবা Pattern তৈরি করুন।</p><button id="memChoosePin">PIN তৈরি করুন</button><button id="memChoosePattern">Pattern তৈরি করুন</button>';
+   memoryContent.innerHTML='<h2>মেমোরি সুরক্ষা সেটআপ</h2><p>মেমোরিতে প্রবেশের জন্য ৪–৮ সংখ্যার PIN তৈরি করুন।</p><button id="memChoosePin">PIN তৈরি করুন</button>';
    document.getElementById("memChoosePin").onclick=()=>memoryCredential("pin","first");
-   document.getElementById("memChoosePattern").onclick=()=>memoryCredential("pattern","first");
   }else{
    const type=JSON.parse(saved).type;
    memoryContent.innerHTML='<h2>মেমোরি আনলক করুন</h2><p>'+(type==="pin"?"আপনার PIN দিন।":"আপনার Pattern আঁকুন।")+'</p><div id="memEntry"></div><p id="memError"></p>';
