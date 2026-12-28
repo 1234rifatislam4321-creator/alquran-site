@@ -283,6 +283,22 @@ nav{gap:15px}
 .ai-tool:active{transform:scale(.95);box-shadow:0 0 15px #d4ae5388}
 
 .ai-premium-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:3;padding:9px 12px;border:1px solid #b78aff;border-radius:22px;background:linear-gradient(120deg,#283e83,#743e9b);color:#fff;font-size:12px;font-weight:700;box-shadow:0 0 15px #9b65ff77}
+
+/* AI home microphone waveform */
+#aiHomeScreen .ai-mic-wrap .ai-wave span{
+ animation:none!important;
+ height:8px!important;
+ opacity:.75!important;
+}
+#aiHomeScreen.listening .ai-mic-wrap .ai-wave span{
+ animation:none!important;
+ opacity:1!important;
+}
+#aiHomeScreen.speaking .ai-mic-wrap .ai-wave span{
+ animation:homeWaveActive .42s ease-in-out infinite!important;
+ opacity:1!important;
+}
+
 </style>
 </head>
 <body>
@@ -1404,12 +1420,18 @@ nav{gap:15px}
 
  let locationRequestId=0;
 
+
+ function updateHomeLocation(label){
+  const el=document.getElementById("aiHomeLocation");
+  if(el&&label)el.textContent="📍 "+label;
+ }
  function showSavedPrayerPlace(){
   try{
    const label=localStorage.getItem("alquran_ai_location_label");
    const saved=JSON.parse(localStorage.getItem("prayerPlace"));
    if(label){
     locationStatus.textContent="📍 "+label;
+    updateHomeLocation(label);
     return;
    }
    if(saved){
@@ -1444,6 +1466,7 @@ nav{gap:15px}
     const label=area.join(", ")||"বর্তমান GPS অবস্থান";
     localStorage.setItem("alquran_ai_location_label",label);
     locationStatus.textContent="📍 "+label;
+    updateHomeLocation(label);
    }catch(e){
     locationStatus.textContent="📍 GPS লোকেশন চালু আছে।";
    }
@@ -1772,6 +1795,46 @@ let chatHistory=[];
  };
 
 
+
+ let waveMicStream=null,waveAudioContext=null,waveAnalyser=null,waveFrame=0;
+ function stopWaveVisualizer(){
+  if(waveFrame)cancelAnimationFrame(waveFrame);
+  waveFrame=0;
+  if(waveMicStream){waveMicStream.getTracks().forEach(t=>t.stop());waveMicStream=null;}
+  if(waveAudioContext){waveAudioContext.close().catch(()=>{});waveAudioContext=null;}
+  waveAnalyser=null;
+  document.querySelectorAll("#aiHomeScreen .ai-wave span").forEach(el=>el.style.removeProperty("height"));
+ }
+ async function startWaveVisualizer(){
+  stopWaveVisualizer();
+  try{
+   if(!navigator.mediaDevices?.getUserMedia)return;
+   const AudioCtx=window.AudioContext||window.webkitAudioContext;
+   if(!AudioCtx)return;
+   waveMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
+   waveAudioContext=new AudioCtx();
+   await waveAudioContext.resume();
+   waveAnalyser=waveAudioContext.createAnalyser();
+   waveAnalyser.fftSize=256;
+   waveAudioContext.createMediaStreamSource(waveMicStream).connect(waveAnalyser);
+   const data=new Uint8Array(waveAnalyser.fftSize);
+   const bars=document.querySelectorAll("#aiHomeScreen .ai-wave span");
+   const draw=()=>{
+    if(!waveAnalyser)return;
+    waveAnalyser.getByteTimeDomainData(data);
+    let sum=0;
+    for(let i=0;i<data.length;i++){const v=(data[i]-128)/128;sum+=v*v;}
+    const level=Math.sqrt(sum/data.length);
+    bars.forEach((bar,i)=>{
+     const variation=.55+.45*Math.abs(Math.sin(i*1.7));
+     const h=Math.max(6,Math.min(36,6+level*230*variation));
+     bar.style.setProperty("height",h.toFixed(1)+"px","important");
+    });
+    waveFrame=requestAnimationFrame(draw);
+   };
+   draw();
+  }catch(e){stopWaveVisualizer();}
+ }
  function startVoiceListening(){
   if(!aiEnabled)return;
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1789,6 +1852,7 @@ let chatHistory=[];
    return;
   }
   recognition=new SpeechRecognition();
+  recognition.onstart=()=>startWaveVisualizer();
   recognition.lang="bn-BD";
   recognition.continuous=false;
   recognition.interimResults=false;
@@ -1798,6 +1862,7 @@ let chatHistory=[];
   micStatus.textContent="🎙 শুনছি... এখন কথা বলুন";
   recognition.onresult=async(event)=>{
    const spoken=event.results[0][0].transcript;
+   stopWaveVisualizer();
    recognition=null;
    home.classList.remove("listening");
 
@@ -1812,17 +1877,20 @@ let chatHistory=[];
    sendMessage();
   };
   recognition.onerror=()=>{
+   stopWaveVisualizer();
    home.classList.remove("listening");
    document.getElementById("aiHomeStatus").textContent="আবার কথা বলতে মাইক চাপুন";
    micStatus.textContent="ভয়েস পাওয়া যায়নি। আবার চেষ্টা করুন।";
    recognition=null;
   };
   recognition.onend=()=>{
+   stopWaveVisualizer();
    home.classList.remove("listening");
    if(recognition)recognition=null;
   };
   try{recognition.start();}
   catch(e){
+   stopWaveVisualizer();
    recognition=null;
    home.classList.remove("listening");
    document.getElementById("aiHomeStatus").textContent="মাইক চালু করা যায়নি";
