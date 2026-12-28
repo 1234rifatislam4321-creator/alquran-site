@@ -978,6 +978,60 @@ nav{gap:15px}
 }
 .ai-user{margin-left:auto;background:#155c43}
 .ai-bot{margin-right:auto;background:#173b2e;border:1px solid #456c55}
+
+/* FULL SCREEN AI HOME WALLPAPER */
+#aiChatPage{
+ background-image:linear-gradient(180deg,rgba(3,10,24,.18),rgba(3,10,24,.30)),url("assets/ai-home-design.png")!important;
+ background-size:100% 100%!important;
+ background-position:center!important;
+ background-repeat:no-repeat!important;
+}
+#aiHomeScreen{
+ background:transparent!important;
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
+}
+#aiHomeScreen:before,#aiHomeScreen:after{display:none!important}
+#aiHomeScreen .ai-home-header{
+ background:rgba(5,12,28,.25)!important;
+ border-color:#c6a65366!important;
+}
+#aiHomeScreen .ai-home-content{
+ flex:1;
+ min-height:0;
+ padding:clamp(8px,2vh,20px)!important;
+ gap:clamp(8px,1.8vh,16px)!important;
+}
+#aiChatPage .ai-home-nav{
+ background:rgba(5,12,28,.35)!important;
+ border-color:#c6a65388!important;
+}
+#aiHomeScreen .ai-home-content h2,
+#aiHomeScreen .ai-home-content p,
+#aiHomeScreen .ai-home-status{ text-shadow:0 2px 8px #000!important }
+@media(max-width:420px){
+ #aiHomeScreen .ai-home-header{height:60px}
+ #aiChatPage .ai-home-nav{height:64px}
+ #aiHomeScreen .ai-home-content{padding:6px!important}
+}
+
+
+/* ROBOT AND MIC ANIMATION LAYOUT */
+#aiHomeScreen .ai-home-orb{width:min(76vw,310px);height:clamp(220px,38vh,350px);min-height:0;margin:auto;display:grid;place-items:center;position:relative}
+#aiHomeScreen .ai-home-robot{z-index:3;transform:scale(.84)}
+#aiHomeScreen .ai-orbit{animation-play-state:paused!important}
+#aiHomeScreen.speaking .ai-orbit{animation-play-state:running!important}
+#aiHomeScreen .robot-eye{animation:robotBlink 4.5s infinite}
+#aiHomeScreen .robot-eye:nth-child(2){animation-delay:.12s}
+#aiHomeScreen .ai-mic-wrap{width:min(94%,360px);display:flex;align-items:center;justify-content:center;gap:12px;position:relative}
+#aiHomeScreen .ai-mic-wrap .ai-wave{position:relative;display:flex;align-items:center;justify-content:center;width:68px;height:44px;flex-shrink:1}
+#aiHomeScreen .ai-mic-wrap .ai-wave:before,#aiHomeScreen .ai-mic-wrap .ai-wave:after{display:none}
+#aiHomeScreen .ai-mic-wrap .ai-wave span{height:8px;min-width:2px;max-width:4px;border-radius:8px;background:#65eaff;opacity:.55}
+#aiHomeScreen .ai-mic-wrap .ai-wave-right span{background:#e7a5ff}
+#aiHomeScreen.listening .ai-mic-wrap .ai-wave span{animation:waveListen .55s ease-in-out infinite!important;opacity:1}
+#aiHomeScreen.speaking .ai-orbit{animation-play-state:running!important}
+@media(max-height:700px){#aiHomeScreen .ai-home-orb{height:30vh;min-height:185px}}
 </style>
 
 <div id="aiChatPage">
@@ -1019,28 +1073,35 @@ nav{gap:15px}
    <button id="aiHomeExitBtn">← মূল ওয়েবসাইট</button>
   </div>
   <div class="ai-home-content">
-   <div class="ai-visualizer">
- <div class="ai-wave ai-wave-left">
-  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
- </div>
- <div class="ai-energy-orb">
-  <div class="energy-ring ring-a"></div>
-  <div class="energy-ring ring-b"></div>
-  <div class="energy-ring ring-c"></div>
-  <div class="energy-core"></div>
-  <i class="energy-spark spark-a"></i>
-  <i class="energy-spark spark-b"></i>
-  <i class="energy-spark spark-c"></i>
-  <i class="energy-spark spark-d"></i>
- </div>
- <div class="ai-wave ai-wave-right">
-  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+   <div class="ai-home-orb">
+ <div class="robot-aura"></div>
+ <div class="ai-orbit orbit-one"><i class="ai-orbit-dot"></i></div>
+ <div class="ai-orbit orbit-two"><i class="ai-orbit-dot"></i></div>
+ <div class="ai-orbit orbit-three"><i class="ai-orbit-dot"></i></div>
+ <div class="ai-home-robot">
+  <div class="robot-antenna"></div>
+  <div class="robot-head">
+   <div class="robot-ear"></div>
+   <div class="robot-face">
+    <span class="robot-eye"></span><span class="robot-eye"></span>
+    <span class="robot-mouth"></span>
+   </div>
+  </div>
+  <div class="robot-neck"></div>
+  <div class="robot-body">
+   <div class="robot-shoulder"></div>
+   <div class="robot-chest"></div>
+  </div>
  </div>
 </div>
-<h2 id="aiHomeGreeting">আসসালামু আলাইকুম!</h2>
+<h2 id="aiHomeGreeting">আপনার AI সহকারী</h2>
    <p>আপনার ইসলামিক AI সহকারী প্রস্তুত</p>
    <div class="ai-home-status" id="aiHomeStatus"><span></span> AI সহকারী প্রস্তুত</div>
-   <button id="aiHomeMicBtn" class="ai-home-mic">🎙️ কথা বলুন</button>
+   <div class="ai-mic-wrap">
+ <div class="ai-wave ai-wave-left"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+ <button id="aiHomeMicBtn" class="ai-home-mic">🎙️ কথা বলুন</button>
+ <div class="ai-wave ai-wave-right"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</div>
    <div id="aiHomeLocation" hidden></div>
   </div>
 
