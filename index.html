@@ -1924,6 +1924,22 @@ let chatHistory=[];
   const value=input.value.trim();
   if((!value&&!pendingImage) || busy || !aiEnabled)return;
 
+  if(value && await handleFlashlightCommand(value)){
+   const welcome=messages.querySelector(".ai-welcome");
+   if(welcome)welcome.remove();
+   const user=document.createElement("div");
+   user.className="ai-message ai-user";
+   user.textContent=value;
+   messages.appendChild(user);
+   const reply=document.createElement("div");
+   reply.className="ai-message ai-bot";
+   reply.textContent=document.getElementById("aiHomeStatus").textContent;
+   messages.appendChild(reply);
+   input.value="";
+   messages.scrollTop=messages.scrollHeight;
+   return;
+  }
+
   const apiKey=localStorage.getItem("alquran_ai_key")||"";
   const userName=localStorage.getItem("alquran_ai_name")||"";
 
@@ -1996,6 +2012,7 @@ let chatHistory=[];
        }]
       },
       contents:contents,
+      tools:[{googleSearch:{}}],
       generationConfig:{
        maxOutputTokens:900
       }
@@ -2015,6 +2032,38 @@ let chatHistory=[];
    if(!answer)throw new Error("AI কোনো উত্তর দেয়নি।");
 
    reply.textContent=answer;
+
+   const grounding=data.candidates?.[0]?.groundingMetadata;
+   if(grounding){
+    const sourceBox=document.createElement("div");
+    sourceBox.className="ai-grounding-sources";
+    sourceBox.style.cssText="margin-top:12px;padding:10px;border-radius:12px;background:#ffffff12;font-size:13px;";
+    const chunks=grounding.groundingChunks||[];
+    const links=chunks.filter(x=>x.web?.uri);
+    if(links.length){
+     const heading=document.createElement("strong");
+     heading.textContent="তথ্যসূত্র:";
+     sourceBox.appendChild(heading);
+     links.forEach((item,i)=>{
+      const a=document.createElement("a");
+      a.href=item.web.uri;
+      a.target="_blank";
+      a.rel="noopener noreferrer";
+      a.textContent=(i+1)+". "+(item.web.title||item.web.uri);
+      a.style.cssText="display:block;color:#9bdcff;margin-top:6px;";
+      sourceBox.appendChild(a);
+     });
+    }
+    const suggestion=grounding.searchEntryPoint?.renderedContent;
+    if(suggestion){
+     const area=document.createElement("div");
+     area.style.marginTop="10px";
+     area.innerHTML=suggestion;
+     sourceBox.appendChild(area);
+    }
+    if(sourceBox.childNodes.length)reply.appendChild(sourceBox);
+   }
+
    chatHistory.push(
     {role:"user",parts:userParts},
     {role:"model",parts:[{text:answer}]}
