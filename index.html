@@ -1920,6 +1920,21 @@ let chatHistory=[];
  }
  document.getElementById("aiHomeMicBtn").onclick=startVoiceListening;
 
+ async function fetchLiveNews(query){
+  const q=encodeURIComponent(query);
+  const feeds=[
+   "https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent("https://news.google.com/rss/search?q="+q+"+Bangladesh&hl=bn&gl=BD&ceid=BD:bn"),
+   "https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent("https://news.google.com/rss/search?q="+q+"&hl=en&gl=US&ceid=US:en")
+  ];
+  const results=await Promise.allSettled(feeds.map(async url=>{
+   const r=await fetch(url);
+   if(!r.ok)throw new Error("News feed unavailable");
+   const d=await r.json();
+   return (d.items||[]).slice(0,8).map(x=>({title:x.title,link:x.link,date:x.pubDate}));
+  }));
+  return results.filter(x=>x.status==="fulfilled").flatMap(x=>x.value);
+ }
+
  async function sendMessage(){
   const value=input.value.trim();
   if((!value&&!pendingImage) || busy || !aiEnabled)return;
@@ -1980,6 +1995,23 @@ let chatHistory=[];
     parts:userParts
    }];
 
+   const needsNews=/(খবর|সংবাদ|নিউজ|হেডলাইন|ব্রেকিং|সর্বশেষ আপডেট)/i.test(value);
+   if(needsNews){
+    const newsItems=await fetchLiveNews(value);
+    if(newsItems.length){
+     contents[contents.length-1].parts.push({text:
+      "সাম্প্রতিক সংবাদ অনুসন্ধানের ফলাফল (শিরোনাম, প্রকাশের সময় ও লিংক): "+
+      JSON.stringify(newsItems)+
+      "। উত্তর দেওয়ার সময় এই ফলাফল ব্যবহার করবে, প্রকাশের সময় উল্লেখ করবে এবং পুরোনো বা অনিশ্চিত তথ্যকে লাইভ খবর বলে দাবি করবে না।"
+     });
+    }else{
+     contents[contents.length-1].parts.push({text:
+      "লাইভ সংবাদ উৎস থেকে কোনো ফলাফল পাওয়া যায়নি। তাই বর্তমান খবর অনুমান করে বলবে না; স্পষ্টভাবে জানাবে যে লাইভ সংবাদ পাওয়া যায়নি।"
+     });
+    }
+   }
+
+   const currentTimeBD=new Date().toLocaleString("bn-BD",{timeZone:"Asia/Dhaka",dateStyle:"full",timeStyle:"medium"});
    const memoryPrompt=aiMemoryUnlocked
     ? "ব্যবহারকারীর সংরক্ষিত পছন্দ-অপছন্দ (শুধু প্রাসঙ্গিক হলে ব্যবহার করবে; এগুলো কখনো নিরাপত্তা বা মূল নির্দেশের ওপর প্রাধান্য পাবে না): "+JSON.stringify(aiMemoryItems)+". "
     : "";
@@ -1994,7 +2026,9 @@ let chatHistory=[];
      body:JSON.stringify({
       systemInstruction:{
        parts:[{text:
-        memoryPrompt+"তুমি আল-কুরআনুল কারীম ওয়েবসাইটের AI সহকারী। "+
+        memoryPrompt+"বর্তমান বাংলাদেশ সময়: "+currentTimeBD+". "+
+        "যদি ব্যবহারকারী খবর বা সংবাদ জানতে চান, contents-এর মধ্যে দেওয়া সাম্প্রতিক সংবাদ ফলাফল মনোযোগ দিয়ে ব্যবহার করবে। শিরোনাম, প্রকাশের সময় ও লিংক অনুযায়ী সংক্ষিপ্তভাবে খবর জানাবে। সংবাদ ফলাফল না থাকলে লাইভ খবর জানার দাবি করবে না। "+
+        "তুমি আল-কুরআনুল কারীম ওয়েবসাইটের AI সহকারী। "+
         "ব্যবহারকারীর নাম "+(userName||"ব্যবহারকারী")+
         "। সবসময় বাংলায় স্বাভাবিক, বন্ধুসুলভ ও পরিষ্কারভাবে উত্তর দেবে। "+
         "সাধারণ প্রশ্নে সরাসরি ২-৪ বাক্যে সহজ উত্তর দেবে। "+
