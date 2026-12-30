@@ -1602,7 +1602,13 @@ document.getElementById("aiSaveSettings").onclick=()=>{
   alqPassword.value="";
   alqRefresh();
  };
- alqLogout.onclick=()=>{localStorage.removeItem(alqSessionKey);alqRefresh()};
+ alqLogout.onclick=()=>{
+  localStorage.removeItem(alqSessionKey);
+  aiMemoryUnlocked=false;aiMemoryItems=[];aiMemoryOwner="";
+  window.__alquranMemorySecret=null;
+  alqRefresh();
+  if(page.classList.contains("active"))showAIHome();
+ };
  alqRefresh();
 
  document.getElementById("alqGateRegister").onclick=()=>{
@@ -1637,12 +1643,18 @@ function showAIChat(){
 }
 
  let aiMemoryItems=[];
+ let aiMemoryOwner="";
  let aiMemoryUnlocked=false;
  let aiMemoryMode="";
  let aiMemoryStage="";
  let aiMemoryFirst="";
  let aiPattern=[];
- const memoryStoreKey="alquran_ai_memory_v1";
+ function memoryStoreKey(){
+  const phone=localStorage.getItem(alqSessionKey);
+  if(!phone)throw new Error("লগইন প্রয়োজন");
+  if(!aiMemoryOwner || aiMemoryOwner!==phone)throw new Error("অ্যাকাউন্ট পরিবর্তিত হয়েছে");
+  return "alquran_ai_memory_v2_"+encodeURIComponent(phone);
+ }
  const memoryContent=document.getElementById("aiMemoryContent");
 
  function memB64(bytes){
@@ -1660,70 +1672,47 @@ function showAIChat(){
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const key=await memKey(secret,salt);
   const data=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(items)));
-  localStorage.setItem(memoryStoreKey,JSON.stringify({type,salt:memB64(salt),iv:memB64(iv),data:memB64(data)}));
+  localStorage.setItem(memoryStoreKey(),JSON.stringify({type,salt:memB64(salt),iv:memB64(iv),data:memB64(data)}));
  }
  async function memDecrypt(secret){
-  const saved=JSON.parse(localStorage.getItem(memoryStoreKey));
+  const saved=JSON.parse(localStorage.getItem(memoryStoreKey()));
   const key=await memKey(secret,memBytes(saved.salt));
   const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:memBytes(saved.iv)},key,memBytes(saved.data));
   return JSON.parse(new TextDecoder().decode(plain));
  }
  function memoryGate(){
+  aiMemoryOwner=localStorage.getItem(alqSessionKey)||"";
   aiMemoryUnlocked=false;
   aiMemoryItems=[];
   aiMemoryStage="";
   aiMemoryFirst="";
   aiPattern=[];
-  const saved=localStorage.getItem(memoryStoreKey);
+  window.__alquranMemorySecret=null;
+  let saved=null;
+  try{saved=localStorage.getItem(memoryStoreKey());}catch(e){}
   if(!saved){
-   memoryContent.innerHTML='<h2>মেমোরি সুরক্ষা সেটআপ</h2><p>মেমোরিতে প্রবেশের জন্য ৪–৮ সংখ্যার PIN তৈরি করুন।</p><button id="memChoosePin">PIN তৈরি করুন</button>';
-   document.getElementById("memChoosePin").onclick=()=>memoryCredential("pin","first");
+   memoryContent.innerHTML='<h2>মেমোরি সুরক্ষা সেটআপ</h2><p>৪–৮ সংখ্যার PIN তৈরি করুন।</p><button id="memChoosePin">PIN তৈরি করুন</button>';
+   document.getElementById("memChoosePin").onclick=()=>memoryCredential("first");
   }else{
-   const type=JSON.parse(saved).type;
-   memoryContent.innerHTML='<h2>মেমোরি আনলক করুন</h2><p>'+(type==="pin"?"আপনার PIN দিন।":"আপনার Pattern আঁকুন।")+'</p><div id="memEntry"></div><p id="memError"></p>';
-   if(type==="pin"){
-    document.getElementById("memEntry").innerHTML='<input id="memPin" type="password" inputmode="numeric" maxlength="8" placeholder="আপনার PIN (৪–৮ সংখ্যা)"><button id="memUnlock">আনলক</button>';
-    document.getElementById("memUnlock").onclick=async()=>{
-     try{await memoryUnlock("pin:"+document.getElementById("memPin").value);}
-     catch(e){document.getElementById("memError").textContent="PIN সঠিক নয়। আবার চেষ্টা করুন।";}
-    };
-   }else{
-    memoryPatternUI("unlock");
-   }
+   memoryContent.innerHTML='<h2>মেমোরি আনলক করুন</h2><p>আপনার PIN দিন।</p><div id="memEntry"><input id="memPin" type="password" inputmode="numeric" maxlength="8" placeholder="৪–৮ সংখ্যার PIN"><button id="memUnlock">আনলক</button></div><p id="memError"></p>';
+   document.getElementById("memUnlock").onclick=async()=>{
+    try{await memoryUnlock("pin:"+document.getElementById("memPin").value);}
+    catch(e){document.getElementById("memError").textContent="PIN সঠিক নয়। আবার চেষ্টা করুন।";}
+   };
   }
  }
- function memoryCredential(type,stage){
-  aiMemoryMode=type;aiMemoryStage=stage;aiPattern=[];
-  memoryContent.innerHTML='<h2>'+(stage==="first"?"নতুন ":"আবার ") +(type==="pin"?"PIN দিন":"Pattern তৈরি করুন")+'</h2><p>'+(type==="pin"?"৪–৮ সংখ্যার PIN ব্যবহার করুন।":"কমপক্ষে ৪টি আলাদা বিন্দুতে ট্যাপ করুন।")+'</p><div id="memEntry"></div><p id="memError"></p>';
-  if(type==="pin"){
-   document.getElementById("memEntry").innerHTML='<input id="memPin" type="password" inputmode="numeric" maxlength="8" placeholder="৪–৮ সংখ্যার PIN"><button id="memNext">পরবর্তী</button>';
-   document.getElementById("memNext").onclick=()=>{
-    const v=document.getElementById("memPin").value;
-    if(!/^\d{4,8}$/.test(v)){document.getElementById("memError").textContent="৪–৮ সংখ্যার PIN দিন।";return;}
-    if(stage==="first"){aiMemoryFirst=v;memoryCredential(type,"confirm");}
-    else if(v!==aiMemoryFirst){document.getElementById("memError").textContent="দুইবারের PIN মেলেনি।";aiMemoryFirst="";memoryCredential(type,"first");}
-    else memoryFinish("pin:"+v,type);
-   };
-  }else memoryPatternUI(stage);
- }
- function memoryPatternUI(stage){
-  const entry=document.getElementById("memEntry");
-  entry.innerHTML='<div class="memory-grid">'+Array.from({length:9},(_,i)=>'<button data-dot="'+(i+1)+'">●</button>').join("")+'</div><p id="memPatternStatus">বিন্দুগুলো ক্রমানুসারে ট্যাপ করুন।</p><button id="memPatternNext">নিশ্চিত করুন</button>';
-  entry.querySelectorAll("[data-dot]").forEach(b=>b.onclick=()=>{
-   const n=b.dataset.dot;
-   if(!aiPattern.includes(n)){aiPattern.push(n);b.style.background="#c6a653";b.textContent="✓";}
-   document.getElementById("memPatternStatus").textContent="নির্বাচিত বিন্দু: "+aiPattern.length;
-  });
-  document.getElementById("memPatternNext").onclick=()=>{
-   if(aiPattern.length<4){document.getElementById("memPatternStatus").textContent="কমপক্ষে ৪টি আলাদা বিন্দু বাছুন।";return;}
-   const value=aiPattern.join("-");
-   if(stage==="unlock"){memoryUnlock("pattern:"+value).catch(()=>{document.getElementById("memPatternStatus").textContent="Pattern সঠিক হয়নি। আবার চেষ্টা করুন।";aiPattern=[];memoryPatternUI("unlock");});}
-   else if(stage==="first"){aiMemoryFirst=value;memoryCredential("pattern","confirm");}
-   else if(value!==aiMemoryFirst){aiMemoryFirst="";document.getElementById("memPatternStatus").textContent="Pattern মেলেনি। আবার শুরু করুন।";aiPattern=[];memoryCredential("pattern","first");}
-   else memoryFinish("pattern:"+value,"pattern");
+ function memoryCredential(stage){
+  memoryContent.innerHTML='<h2>'+(stage==="first"?"নতুন PIN দিন":"আবার PIN দিন")+'</h2><p>৪–৮ সংখ্যার PIN ব্যবহার করুন।</p><div id="memEntry"><input id="memPin" type="password" inputmode="numeric" maxlength="8" placeholder="৪–৮ সংখ্যার PIN"><button id="memNext">পরবর্তী</button></div><p id="memError"></p>';
+  document.getElementById("memNext").onclick=()=>{
+   const v=document.getElementById("memPin").value;
+   if(!/^\d{4,8}$/.test(v)){document.getElementById("memError").textContent="৪–৮ সংখ্যার PIN দিন।";return;}
+   if(stage==="first"){aiMemoryFirst=v;memoryCredential("confirm");}
+   else if(v!==aiMemoryFirst){aiMemoryFirst="";memoryCredential("first");}
+   else memoryFinish("pin:"+v,"pin");
   };
  }
  async function memoryFinish(secret,type){
+  memoryStoreKey();
   window.__alquranMemorySecret=secret;
   try{
    if(!crypto.subtle)throw new Error("নিরাপদ এনক্রিপশন সুবিধা নেই");
@@ -1732,6 +1721,7 @@ function showAIChat(){
   }catch(e){memoryContent.innerHTML="<p>সুরক্ষা তৈরি করা যায়নি। HTTPS সংযোগে আবার চেষ্টা করুন।</p>";}
  }
  async function memoryUnlock(secret){
+  memoryStoreKey();
   window.__alquranMemorySecret=secret;
   try{
    aiMemoryItems=await memDecrypt(secret);
@@ -1740,7 +1730,8 @@ function showAIChat(){
   }catch(e){throw e;}
  }
  async function memorySave(){
-  const saved=JSON.parse(localStorage.getItem(memoryStoreKey));
+  const key=memoryStoreKey();
+  const saved=JSON.parse(localStorage.getItem(key));
   if(!saved)return;
   const secret=window.__alquranMemorySecret;
   if(!secret)return;
