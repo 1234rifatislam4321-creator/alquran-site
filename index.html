@@ -1993,21 +1993,22 @@ let chatHistory=[];
    const requestedApp=appList.find(app=>app.names.some(name=>spokenLower.includes(name)));
    if(appOpenRequest && requestedApp && !(requestedApp.pkg==="com.google.android.youtube" && appSearchRequest)){
     micStatus.textContent="অ্যাপ খোলার চেষ্টা করছি...";
-    window.location.href="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package="+requestedApp.pkg+";end";
+    window.location.href="intent://launch/#Intent;scheme=https;package="+requestedApp.pkg+";action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end";
     return;
    }
    const ytCommand=/(youtube|you\s*tube|ইউটিউব|ইউ\s*টিউব)/i.test(spoken);
    if(ytCommand){
     let ytQuery=spoken
      .replace(/youtube|you\s*tube|ইউটিউব|ইউ\s*টিউব/ig," ")
+     .replace(/\bapp\b|অ্যাপ/ig," ")
      .replace(/^\s*(?:(?:এ|তে)\s*)?(?:ওপেন|open|খোলো|খুলে দাও|চালু করো|চালু|খুলে)\s*(?:করে)?\s*/i,"")
      .replace(/^\s*(?:এ|তে)\s*/i,"")
      .replace(/^\s*(?:সার্চ|search)\s*(?:করো|করে)?\s*/i,"")
      .replace(/\s*(?:সার্চ করে দেখাও|সার্চ করো|সার্চ|খুঁজে দাও|খুঁজে দেখাও|খোঁজ করো|দেখাও|search(?:\s+for)?|find)\s*$/i,"")
      .trim();
     const ytUrl=ytQuery
-     ? "https://www.youtube.com/results?search_query="+encodeURIComponent(ytQuery)
-     : "https://www.youtube.com/";
+     ? "intent://www.youtube.com/results?search_query="+encodeURIComponent(ytQuery)+"#Intent;scheme=https;package=com.google.android.youtube;end"
+     : "intent://www.youtube.com/#Intent;scheme=https;package=com.google.android.youtube;end";
     micStatus.textContent="YouTube খোলা হচ্ছে...";
     window.location.href=ytUrl;
     return;
@@ -2091,6 +2092,21 @@ let chatHistory=[];
    return;
   }
 
+
+  const ytCommand=/(youtube|you\s*tube|ইউটিউব|ইউ\s*টিউব)/i.test(value);
+  if(ytCommand && appSearchRequest){
+   const ytQuery=value
+    .replace(/youtube|you\s*tube|ইউটিউব|ইউ\s*টিউব/ig," ")
+    .replace(/\bapp\b|অ্যাপ/ig," ")
+    .replace(/^\s*(?:(?:এ|তে)\s*)?(?:ওপেন|open|খোলো|খুলে দাও|চালু করো|চালু|খুলে)\s*(?:করে)?\s*/i,"")
+    .replace(/^\s*(?:সার্চ|search)\s*(?:করো|করে)?\s*/i,"")
+    .replace(/\s*(?:সার্চ করে দেখাও|সার্চ করো|সার্চ|খুঁজে দাও|খুঁজে দেখাও|খোঁজ করো|দেখাও|search(?:\s+for)?|find)\s*$/i,"")
+    .trim();
+   if(ytQuery){
+    window.location.href="intent://www.youtube.com/results?search_query="+encodeURIComponent(ytQuery)+"#Intent;scheme=https;package=com.google.android.youtube;end";
+    return;
+   }
+  }
 
   if(value && await handleFlashlightCommand(value)){
    const welcome=messages.querySelector(".ai-welcome");
