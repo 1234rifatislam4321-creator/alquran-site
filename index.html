@@ -193,9 +193,15 @@ nav{gap:15px}
 .premium-title{text-align:center;flex:1}
 .premium-title strong{font-size:21px;letter-spacing:1px}
 .premium-title small{display:block;margin-top:3px}
-.premium-menu{display:none;position:absolute;z-index:5;top:65px;left:12px;width:190px;padding:9px;border:1px solid #c6a65388;border-radius:15px;background:#102e24;box-shadow:0 10px 30px #0009}
-.premium-menu.open{display:grid;gap:8px}
-.premium-menu button{padding:12px;text-align:left;border:1px solid #c6a65344;border-radius:10px;background:#194333;color:#f4d98b;font-size:15px}
+/* FULL SCREEN SCROLLABLE PREMIUM MENU */
+.premium-menu{display:none;position:fixed;z-index:99999;inset:12px 10px 12px;width:auto;max-height:calc(100dvh - 24px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:18px;border:1px solid #d8bd70;border-radius:20px;background:linear-gradient(145deg,#102e24,#090d25);box-shadow:0 15px 45px #000b}
+.premium-menu.open{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:13px}
+.premium-menu button{width:100%;max-width:100%;box-sizing:border-box;padding:14px;text-align:left;white-space:normal;overflow-wrap:anywhere;border:1px solid #c6a65366;border-radius:12px;background:linear-gradient(135deg,#194333,#142d38);color:#f4d98b;font-size:16px}
+#aiSettingsPanel{width:100%;min-width:0!important;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+#aiSettingsPanel input:not([type=checkbox]){width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+#aiSettingsPanel label{display:block;margin:10px 0 5px}
+#aiSettingsPanel #alquranMembersBox{width:100%;box-sizing:border-box;flex-wrap:wrap;gap:8px}
+@media(max-width:420px){.premium-menu{inset:8px 7px 8px;padding:14px;max-height:calc(100dvh - 16px)}}
 .premium-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .ai-orb{position:relative;width:155px;height:155px;display:grid;place-items:center;margin:0 auto 18px}
 .orb-core{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-family:serif;font-size:42px;color:#fff0bd;background:radial-gradient(circle at 35% 25%,#8cebd0,#138b69 48%,#063c30 80%);box-shadow:0 0 25px #36d6a088,0 0 65px #13a87955;animation:orbPulse 3s ease-in-out infinite}
