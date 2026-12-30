@@ -1565,6 +1565,8 @@ document.getElementById("aiSaveSettings").onclick=()=>{
    alqStatus.textContent+="\\n\\nএই ডিভাইসের সদস্য তালিকা:\\n"+list;
    alqStatus.style.whiteSpace="pre-wrap";
   }
+  alqRegister.style.display=user?"none":"block";
+  alqLogin.style.display=user?"none":"block";
   alqLogout.style.display=user?"block":"none";
  }
  alqRegister.onclick=async()=>{
