@@ -14,7 +14,10 @@ class PrayerWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val today = LocalDate.now()
         val hijri = HijrahDate.now()
-        val hijriText = "${hijri.dayOfMonth} ${hijri.month} ${hijri.get(ChronoField.YEAR_OF_ERA)} হিজরি"
+        val hijriMonths = listOf("মুহাররম", "সফর", "রবিউল আউয়াল", "রবিউস সানি", "জমাদিউল আউয়াল", "জমাদিউস সানি", "রজব", "শাবান", "রমজান", "শাওয়াল", "জিলকদ", "জিলহজ")
+        val hijriDay = hijri.get(ChronoField.DAY_OF_MONTH)
+        val hijriMonth = hijriMonths[hijri.get(ChronoField.MONTH_OF_YEAR) - 1]
+        val hijriText = "$hijriDay $hijriMonth ${hijri.get(ChronoField.YEAR_OF_ERA)} হিজরি"
         val dateText = today.format(DateTimeFormatter.ofPattern("dd MMMM yyyy", Locale("bn", "BD")))
         ids.forEach { id ->
             val views = RemoteViews(context.packageName, R.layout.prayer_widget)
