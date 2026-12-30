@@ -1203,16 +1203,15 @@ body.ai-assistant-open{overflow:hidden!important;overscroll-behavior:none!import
 
 /* ROBOT NATURAL ANIMATION UPDATE */
 #aiHomeScreen .robot-eye{
- animation:robotHumanBlink 5s infinite!important;
+ animation:robotHumanBlink 3.2s infinite!important;
  animation-delay:0s!important;
  transform-origin:center center!important;
 }
 #aiHomeScreen .robot-eye:nth-child(2){
- animation-delay:0s!important;
+ animation-delay:.16s!important;
 }
 @keyframes robotHumanBlink{
-  0%,41%,44%,100%{transform:scaleY(1)}
-  42%,43%{transform:scaleY(.08)}
+  0%,38%,41%,100%{transform:scaleY(1)}39%,40%{transform:scaleY(.08)}
 }
 #aiHomeScreen .robot-antenna:before{
  animation:antennaBlink 3.2s ease-in-out infinite!important;
@@ -1291,11 +1290,13 @@ body.ai-assistant-open{overflow:hidden!important;overscroll-behavior:none!import
 .ai-image-upload:active{transform:scale(.96)}
 #aiImageInput{display:none!important}
 
-/* PINK ROBOT ANTENNA LIGHT */
-.robot-antenna:before{
- background:#FF69B4;
- box-shadow:0 0 9px #FF69B4,0 0 20px #FF69B4aa,0 0 32px #FF69B455;
- animation:robotPulse 1.5s ease-in-out infinite;
+/* PREMIUM PINK ROBOT ANTENNA LIGHT */
+#aiHomeScreen .robot-antenna:before{
+ width:15px;height:15px;left:-5px;top:-10px;
+ border:1px solid #ffe4f2;
+ background:radial-gradient(circle at 35% 30%,#fff 0%,#ffc5e2 22%,#FF69B4 58%,#d81b78 100%);
+ box-shadow:0 0 5px #fff,0 0 12px #FF69B4,0 0 25px #FF69B4cc,0 0 38px #ff69b455;
+ animation:antennaBlink 2.4s ease-in-out infinite!important;
 }
 
 </style>
@@ -2250,7 +2251,7 @@ if("serviceWorker" in navigator){
   slides.forEach((s,i)=>s.classList.toggle("active",i===current));
   dots.forEach((d,i)=>d.classList.toggle("active",i===current));
  }
- function start(){clearInterval(timer);timer=setInterval(()=>showSlide(current+1),8000)}
+ function start(){clearInterval(timer);timer=setInterval(()=>showSlide(current+1),5000)}
  dots.forEach((dot,i)=>dot.addEventListener("click",()=>{showSlide(i);start()}));
  let startX=0;
  slider.addEventListener("touchstart",e=>{startX=e.changedTouches[0].clientX},{passive:true});
