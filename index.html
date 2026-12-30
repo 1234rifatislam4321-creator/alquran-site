@@ -1249,6 +1249,17 @@ body.ai-assistant-open{overflow:hidden!important;overscroll-behavior:none!import
 </style>
 
 <div id="aiChatPage">
+<div id="alqAIGate" style="display:none;position:fixed;inset:0;z-index:999999;background:#071b15;color:#fff;align-items:center;justify-content:center;padding:22px;box-sizing:border-box">
+ <div style="width:100%;max-width:380px;background:#102b21;border:1px solid #b99a52;border-radius:18px;padding:24px;box-sizing:border-box">
+  <h2 style="text-align:center;color:#e2c477">AI সহকারী ব্যবহার করতে লগইন করুন</h2>
+  <p style="text-align:center;color:#ddd">ফোন নম্বর ও পাসওয়ার্ড দিয়ে প্রবেশ করুন</p>
+  <input id="alqGatePhone" type="tel" placeholder="01XXXXXXXXX" style="width:100%;padding:13px;margin:8px 0;box-sizing:border-box">
+  <input id="alqGatePassword" type="password" placeholder="পাসওয়ার্ড" style="width:100%;padding:13px;margin:8px 0;box-sizing:border-box">
+  <button id="alqGateRegister" style="width:100%;padding:13px;margin-top:10px">নতুন অ্যাকাউন্ট তৈরি</button>
+  <button id="alqGateLogin" style="width:100%;padding:13px;margin-top:8px">লগইন</button>
+  <button id="alqGateBack" style="width:100%;padding:12px;margin-top:12px">← মূল ওয়েবসাইটে ফিরে যান</button>
+ </div>
+</div>
  <section id="aiHomeScreen">
   <header class="ai-home-header">
    <button id="aiHomeMenuBtn" class="premium-icon">⋮</button>
@@ -1265,24 +1276,21 @@ body.ai-assistant-open{overflow:hidden!important;overscroll-behavior:none!import
     <input id="aiUserName" type="text" placeholder="আপনার নাম">
     <label>Gemini API Key</label>
     <input id="aiApiKey" type="password" placeholder="API Key দিন">
-    <div id="alquranMembersBox" style="margin:12px 0;padding:12px;border:1px solid #c6a653;border-radius:10px;display:flex;justify-content:space-between;align-items:center">
-      <strong>📱 এই ডিভাইসে ইনস্টল</strong>
-      <strong id="alquranMembersCount">পরীক্ষা হচ্ছে...</strong>
-    </div>
-
-    <label><input id="aiLocationEnabled" type="checkbox"> বর্তমান লোকেশন চালু</label>
+     <label><input id="aiLocationEnabled" type="checkbox"> বর্তমান লোকেশন চালু</label>
     <div id="aiLocationStatus">লোকেশন বন্ধ আছে।</div>
     <hr style="margin:15px 0">
-    <h3>🔐 ফোন নম্বর দিয়ে লগইন</h3>
-    <label>ফোন নম্বর</label>
-    <input id="alqLoginPhone" type="tel" placeholder="01XXXXXXXXX">
-    <label>পাসওয়ার্ড</label>
-    <input id="alqLoginPassword" type="password" placeholder="পাসওয়ার্ড দিন">
-    <button type="button" id="alqRegisterBtn">নতুন অ্যাকাউন্ট তৈরি</button>
-    <button type="button" id="alqLoginBtn">লগইন</button>
-    <button type="button" id="alqLogoutBtn" style="display:none">লগআউট</button>
-    <div id="alqLoginStatus">এই ডিভাইসে এখনো লগইন করা হয়নি।</div>
+    <div id="alqLoginFields">
+     <h3>🔐 ফোন নম্বর দিয়ে লগইন</h3>
+     <label>ফোন নম্বর</label>
+     <input id="alqLoginPhone" type="tel" placeholder="01XXXXXXXXX">
+     <label>পাসওয়ার্ড</label>
+     <input id="alqLoginPassword" type="password" placeholder="পাসওয়ার্ড দিন">
+     <button type="button" id="alqRegisterBtn">নতুন অ্যাকাউন্ট তৈরি</button>
+     <button type="button" id="alqLoginBtn">লগইন</button>
+     <div id="alqLoginStatus">এই ডিভাইসে এখনো লগইন করা হয়নি।</div>
+    </div>
     <button id="aiSaveSettings">সেটিংস সংরক্ষণ</button>
+    <button type="button" id="alqLogoutBtn" style="display:none;width:100%;margin-top:12px">লগআউট</button>
    </div>
    <button id="aiHomeExitBtn">← মূল ওয়েবসাইট</button>
   </div>
@@ -1565,9 +1573,12 @@ document.getElementById("aiSaveSettings").onclick=()=>{
    alqStatus.textContent+="\\n\\nএই ডিভাইসের সদস্য তালিকা:\\n"+list;
    alqStatus.style.whiteSpace="pre-wrap";
   }
+  document.getElementById("alqLoginFields").style.display=user?"none":"block";
   alqRegister.style.display=user?"none":"block";
   alqLogin.style.display=user?"none":"block";
   alqLogout.style.display=user?"block":"none";
+  const gate=document.getElementById("alqAIGate");
+  if(gate) gate.style.display=page.classList.contains("active")&&!user?"flex":"none";
  }
  alqRegister.onclick=async()=>{
   const phone=alqPhone.value.trim(),password=alqPassword.value;
@@ -1593,6 +1604,22 @@ document.getElementById("aiSaveSettings").onclick=()=>{
  };
  alqLogout.onclick=()=>{localStorage.removeItem(alqSessionKey);alqRefresh()};
  alqRefresh();
+
+ document.getElementById("alqGateRegister").onclick=()=>{
+  alqPhone.value=document.getElementById("alqGatePhone").value;
+  alqPassword.value=document.getElementById("alqGatePassword").value;
+  alqRegister.click();
+ };
+ document.getElementById("alqGateLogin").onclick=()=>{
+  alqPhone.value=document.getElementById("alqGatePhone").value;
+  alqPassword.value=document.getElementById("alqGatePassword").value;
+  alqLogin.click();
+ };
+ document.getElementById("alqGateBack").onclick=()=>{
+  page.classList.remove("active");
+  document.body.classList.remove("ai-assistant-open");
+  document.getElementById("alqAIGate").style.display="none";
+ };
 
  function showAIHome(){
   home.style.display="flex";
@@ -1791,6 +1818,7 @@ function showAIChat(){
  document.getElementById("aiAssistantButton").onclick=()=>{
   document.body.classList.add("ai-assistant-open");
   page.classList.add("active");
+  alqRefresh();
   showAIHome();
   updateAIHomeLocation();
  };
