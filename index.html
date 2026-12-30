@@ -2057,6 +2057,40 @@ let chatHistory=[];
  async function sendMessage(){
   const value=input.value.trim();
   if((!value&&!pendingImage) || busy || !aiEnabled)return;
+  const appOpenRequest=/(open|ওপেন|খোলো|খুলে দাও|চালু করো|চালু করে দাও|চালু)/i.test(value);
+  const appSearchRequest=/(সার্চ|খুঁজে|খোঁজ|search|find|দেখাও)/i.test(value);
+  const appList=[
+   {names:["whatsapp","হোয়াটসঅ্যাপ","হোয়াটসঅ্যাপ"],pkg:"com.whatsapp"},
+   {names:["facebook","ফেসবুক"],pkg:"com.facebook.katana"},
+   {names:["messenger","মেসেঞ্জার"],pkg:"com.facebook.orca"},
+   {names:["instagram","ইনস্টাগ্রাম"],pkg:"com.instagram.android"},
+   {names:["chrome","ক্রোম"],pkg:"com.android.chrome"},
+   {names:["gmail","জিমেইল"],pkg:"com.google.android.gm"},
+   {names:["google maps","গুগল ম্যাপ","ম্যাপ"],pkg:"com.google.android.apps.maps"},
+   {names:["telegram","টেলিগ্রাম"],pkg:"org.telegram.messenger"},
+   {names:["spotify","স্পটিফাই"],pkg:"com.spotify.music"},
+   {names:["tiktok","টিকটক"],pkg:"com.zhiliaoapp.musically"},
+   {names:["imo","ইমো"],pkg:"com.imo.android.imoim"},
+   {names:["youtube","you tube","ইউটিউব","ইউ টিউব"],pkg:"com.google.android.youtube"}
+  ];
+  const requestedApp=appList.find(app=>app.names.some(name=>value.toLowerCase().includes(name)));
+  if(appOpenRequest && requestedApp && !(requestedApp.pkg==="com.google.android.youtube" && appSearchRequest)){
+   const welcome=messages.querySelector(".ai-welcome");
+   if(welcome)welcome.remove();
+   const user=document.createElement("div");
+   user.className="ai-message ai-user";
+   user.textContent=value;
+   messages.appendChild(user);
+   const reply=document.createElement("div");
+   reply.className="ai-message ai-bot";
+   reply.textContent="অ্যাপ খোলার চেষ্টা করছি। অ্যাপটি ফোনে ইনস্টল থাকতে হবে।";
+   messages.appendChild(reply);
+   input.value="";
+   messages.scrollTop=messages.scrollHeight;
+   window.location.href="intent://launch/#Intent;scheme=https;package="+requestedApp.pkg+";action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end";
+   return;
+  }
+
 
   if(value && await handleFlashlightCommand(value)){
    const welcome=messages.querySelector(".ai-welcome");
