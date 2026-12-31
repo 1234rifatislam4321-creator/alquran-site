@@ -1993,7 +1993,7 @@ let chatHistory=[];
    const requestedApp=appList.find(app=>app.names.some(name=>spokenLower.includes(name)));
    if(appOpenRequest && requestedApp && !(requestedApp.pkg==="com.google.android.youtube" && appSearchRequest)){
     micStatus.textContent="অ্যাপ খোলার চেষ্টা করছি...";
-    window.location.href="intent://launch/#Intent;scheme=https;package="+requestedApp.pkg+";action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end";
+    window.location.href="intent://#Intent;package="+requestedApp.pkg+";action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end";
     return;
    }
    const ytCommand=/(youtube|you\s*tube|ইউটিউব|ইউ\s*টিউব)/i.test(spoken);
@@ -2088,7 +2088,7 @@ let chatHistory=[];
    messages.appendChild(reply);
    input.value="";
    messages.scrollTop=messages.scrollHeight;
-   window.location.href="intent://launch/#Intent;scheme=https;package="+requestedApp.pkg+";action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end";
+   window.location.href="intent://#Intent;package="+requestedApp.pkg+";action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end";
    return;
   }
 
