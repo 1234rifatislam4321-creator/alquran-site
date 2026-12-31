@@ -1976,24 +1976,21 @@ let chatHistory=[];
    const appOpenRequest=/(open|ওপেন|খোলো|খুলে দাও|চালু করো|চালু করে দাও|চালু)/i.test(spoken);
    const appSearchRequest=/(সার্চ|খুঁজে|খোঁজ|search|find|দেখাও)/i.test(spoken);
    const appList=[
-    {names:["whatsapp","হোয়াটসঅ্যাপ","হোয়াটসঅ্যাপ"],pkg:"com.whatsapp"},
-    {names:["facebook","ফেসবুক"],pkg:"com.facebook.katana"},
-    {names:["messenger","মেসেঞ্জার"],pkg:"com.facebook.orca"},
-    {names:["instagram","ইনস্টাগ্রাম"],pkg:"com.instagram.android"},
-    {names:["chrome","ক্রোম"],pkg:"com.android.chrome"},
-    {names:["gmail","জিমেইল"],pkg:"com.google.android.gm"},
-    {names:["google maps","গুগল ম্যাপ","ম্যাপ"],pkg:"com.google.android.apps.maps"},
-    {names:["telegram","টেলিগ্রাম"],pkg:"org.telegram.messenger"},
-    {names:["spotify","স্পটিফাই"],pkg:"com.spotify.music"},
-    {names:["tiktok","টিকটক"],pkg:"com.zhiliaoapp.musically"},
-    {names:["imo","ইমো"],pkg:"com.imo.android.imoim"},
-    {names:["youtube","you tube","ইউটিউব","ইউ টিউব"],pkg:"com.google.android.youtube"}
-   ];
+   {names:["facebook two","facebook 2","facebook lite","ফেসবুক টু","ফেসবুক লাইট"],pkg:"com.facebook.lite"},
+   {names:["facebook","ফেসবুক"],pkg:"com.facebook.katana"},
+   {names:["tiktok","টিকটক"],pkg:"com.zhiliaoapp.musically"},
+   {names:["messenger","মেসেঞ্জার"],pkg:"com.facebook.orca"},
+   {names:["imo","ইমো"],pkg:"com.imo.android.imoim"},
+   {names:["whatsapp","হোয়াটসঅ্যাপ","হোয়াটসঅ্যাপ"],pkg:"com.whatsapp"},
+   {names:["telegram","টেলিগ্রাম"],pkg:"org.telegram.messenger"},
+   {names:["youtube","you tube","ইউটিউব","ইউ টিউব"],pkg:"com.google.android.youtube"}
+  ];
    const spokenLower=spoken.toLowerCase();
-   const requestedApp=appList.find(app=>app.names.some(name=>spokenLower.includes(name)));
-   if(appOpenRequest && requestedApp && !(requestedApp.pkg==="com.google.android.youtube" && appSearchRequest)){
+   const appCommandText=spokenLower.replace(/^(?:(?:please|open|launch|ওপেন|খোলো|খুলে দাও|খুলে|চালু করো|চালু করে দাও|চালু)\s*)+/i,"").replace(/(?:\s*(?:please|open|launch|করো|করে দাও|করে|দাও|ওপেন|খোলো|খুলে দাও|চালু করো|চালু করে দাও|চালু))+$/i,"").replace(/\bapp\b|অ্যাপ/ig,"").replace(/\s+/g," ").trim();
+   const requestedApp=appList.find(app=>app.names.includes(appCommandText));
+   if(requestedApp && !(requestedApp.pkg==="com.google.android.youtube" && appSearchRequest)){
     micStatus.textContent="অ্যাপ খোলার চেষ্টা করছি...";
-    window.location.href="intent://#Intent;package="+requestedApp.pkg+";action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end";
+    window.location.href="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package="+requestedApp.pkg+";S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id="+requestedApp.pkg)+";end";
     return;
    }
    const ytCommand=/(youtube|you\s*tube|ইউটিউব|ইউ\s*টিউব)/i.test(spoken);
@@ -2061,21 +2058,18 @@ let chatHistory=[];
   const appOpenRequest=/(open|ওপেন|খোলো|খুলে দাও|চালু করো|চালু করে দাও|চালু)/i.test(value);
   const appSearchRequest=/(সার্চ|খুঁজে|খোঁজ|search|find|দেখাও)/i.test(value);
   const appList=[
-   {names:["whatsapp","হোয়াটসঅ্যাপ","হোয়াটসঅ্যাপ"],pkg:"com.whatsapp"},
+   {names:["facebook two","facebook 2","facebook lite","ফেসবুক টু","ফেসবুক লাইট"],pkg:"com.facebook.lite"},
    {names:["facebook","ফেসবুক"],pkg:"com.facebook.katana"},
-   {names:["messenger","মেসেঞ্জার"],pkg:"com.facebook.orca"},
-   {names:["instagram","ইনস্টাগ্রাম"],pkg:"com.instagram.android"},
-   {names:["chrome","ক্রোম"],pkg:"com.android.chrome"},
-   {names:["gmail","জিমেইল"],pkg:"com.google.android.gm"},
-   {names:["google maps","গুগল ম্যাপ","ম্যাপ"],pkg:"com.google.android.apps.maps"},
-   {names:["telegram","টেলিগ্রাম"],pkg:"org.telegram.messenger"},
-   {names:["spotify","স্পটিফাই"],pkg:"com.spotify.music"},
    {names:["tiktok","টিকটক"],pkg:"com.zhiliaoapp.musically"},
+   {names:["messenger","মেসেঞ্জার"],pkg:"com.facebook.orca"},
    {names:["imo","ইমো"],pkg:"com.imo.android.imoim"},
+   {names:["whatsapp","হোয়াটসঅ্যাপ","হোয়াটসঅ্যাপ"],pkg:"com.whatsapp"},
+   {names:["telegram","টেলিগ্রাম"],pkg:"org.telegram.messenger"},
    {names:["youtube","you tube","ইউটিউব","ইউ টিউব"],pkg:"com.google.android.youtube"}
   ];
-  const requestedApp=appList.find(app=>app.names.some(name=>value.toLowerCase().includes(name)));
-  if(appOpenRequest && requestedApp && !(requestedApp.pkg==="com.google.android.youtube" && appSearchRequest)){
+  const appCommandText=value.toLowerCase().replace(/^(?:(?:please|open|launch|ওপেন|খোলো|খুলে দাও|খুলে|চালু করো|চালু করে দাও|চালু)\s*)+/i,"").replace(/(?:\s*(?:please|open|launch|করো|করে দাও|করে|দাও|ওপেন|খোলো|খুলে দাও|চালু করো|চালু করে দাও|চালু))+$/i,"").replace(/\bapp\b|অ্যাপ/ig,"").replace(/\s+/g," ").trim();
+   const requestedApp=appList.find(app=>app.names.includes(appCommandText));
+  if(requestedApp && !(requestedApp.pkg==="com.google.android.youtube" && appSearchRequest)){
    const welcome=messages.querySelector(".ai-welcome");
    if(welcome)welcome.remove();
    const user=document.createElement("div");
@@ -2088,7 +2082,7 @@ let chatHistory=[];
    messages.appendChild(reply);
    input.value="";
    messages.scrollTop=messages.scrollHeight;
-   window.location.href="intent://#Intent;package="+requestedApp.pkg+";action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end";
+   window.location.href="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package="+requestedApp.pkg+";S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id="+requestedApp.pkg)+";end";
    return;
   }
 
